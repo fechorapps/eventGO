@@ -1,0 +1,33 @@
+[data-template='cirio-de-dia'] :is(.hero-name, .section-title, .tpl-countdown) { font-variation-settings: 'opsz' 18; }
+
+[data-template='cirio-de-dia'] .tpl-art .tpl-portrait {
+  width: 100%;
+  aspect-ratio: 39 / 54;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+[data-template='cirio-de-dia'] .tpl-name-row {
+  display: grid;
+  grid-template-columns: 1fr 40%;
+  align-items: end;
+  gap: 0.5rem;
+  text-align: left;
+}
+[data-template='cirio-de-dia'] .tpl-art:has(.tpl-portrait) + .tpl-copy .tpl-name-row { margin-top: -4.5rem; position: relative; }
+[data-template='cirio-de-dia'] .tpl-candle { width: 100%; }
+
+[data-template='cirio-de-dia'] #family::before {
+  content: '';
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 900 / 291;
+  margin: -2rem auto 1.5rem;
+  border: 0;
+  background: url('/templates/cirio-de-dia/guirnalda.webp') center / contain no-repeat;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 900px) {
+  [data-template='cirio-de-dia'] .tpl-art:has(.tpl-portrait) + .tpl-copy .tpl-name-row { margin-top: 0; }
+}

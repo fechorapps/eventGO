@@ -10,6 +10,10 @@ import { parseDesignDocument } from '@/lib/invitation/design';
 import type { InvitationData } from '@/lib/invitation/types';
 import { navItems, visibleBlocks } from '@/lib/invitation/visibility';
 import { getTheme } from '@/lib/themes';
+import { templateStyle } from '@/lib/invitation/templates';
+import { TEMPLATE_FONTS } from './template-fonts';
+import './templates/base.css';
+import './templates/cirio-de-dia.css';
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;
@@ -163,7 +167,9 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     preloadedRsvp,
     photoLikesByUrl,
   };
-  const blocks = visibleBlocks(parseDesignDocument(event.design), data);
+  const design = parseDesignDocument(event.design);
+  const blocks = visibleBlocks(design, data);
+  const tplStyle = templateStyle(design.template);
 
   // Per-event theming: resolve this event's chosen palette from the
   // catalog (src/lib/themes.ts) and apply it as CSS custom-property
@@ -183,7 +189,14 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   } as React.CSSProperties;
 
   return (
-    <div data-theme={event.theme} style={themeStyle}>
+    <div
+      data-theme={event.theme}
+      data-template={tplStyle ? design.template : undefined}
+      className={TEMPLATE_FONTS[design.template]}
+      style={tplStyle ?? themeStyle}
+    >
+      {!tplStyle && (
+        <>
       {/* Background decorations */}
       <div className="bg-decorations">
         <div className="cloud cloud-1"></div>
@@ -193,6 +206,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       
       {/* Interactive sparkles */}
       <Sparkles />
+        </>
+      )}
       
       {/* Scroll-reveal and parallax background helper */}
       <ScrollReveal />
@@ -200,7 +215,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       <InvitationNav items={navItems(blocks)} />
 
       <main className="container" style={{ position: 'relative', zIndex: 10 }}>
-        <InvitationBlocks data={data} blocks={blocks} />
+        <InvitationBlocks data={data} blocks={blocks} template={design.template} />
 
         {/* FOOTER */}
         <footer className="footer">

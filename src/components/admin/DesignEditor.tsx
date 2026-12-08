@@ -1,11 +1,14 @@
 'use client';
 
 import { ArrowDown, ArrowUp, AlertTriangle } from 'lucide-react';
+import { TEMPLATES } from '@/lib/invitation/templates';
 import {
+  TEMPLATE_IDS,
   moveBlock,
   toggleBlock,
   type BlockType,
   type DesignDocument,
+  type TemplateId,
 } from '@/lib/invitation/design';
 
 const BLOCK_LABELS: Record<BlockType, string> = {
@@ -29,6 +32,27 @@ export default function DesignEditor({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div style={{ marginBottom: '0.6rem' }}>
+        <label htmlFor="design-template" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.35rem' }}>
+          Diseño de la invitación
+        </label>
+        <select
+          id="design-template"
+          value={value.template}
+          onChange={(e) => onChange({ ...value, template: e.target.value as TemplateId })}
+          style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a' }}
+        >
+          {TEMPLATE_IDS.map((id) => (
+            <option key={id} value={id}>{TEMPLATES[id].name}</option>
+          ))}
+        </select>
+        {value.template !== 'clasico' && (
+          <p style={{ marginTop: '0.4rem', fontSize: '0.8rem', color: '#64748b' }}>
+            Este diseño usa sus propios colores; el tema de color no aplica.
+          </p>
+        )}
+      </div>
+
       {value.blocks.map((block, idx) => {
         const label = BLOCK_LABELS[block.type];
         const isHero = block.type === 'hero';

@@ -1,7 +1,8 @@
 import type React from 'react';
-import type { BlockType } from '@/lib/invitation/design';
+import type { BlockType, TemplateId } from '@/lib/invitation/design';
 import type { BlockProps, InvitationData } from '@/lib/invitation/types';
 import HeroBlock from './blocks/HeroBlock';
+import { HEROES } from './heroes';
 import PhotosBlock from './blocks/PhotosBlock';
 import LocationsBlock from './blocks/LocationsBlock';
 import ItineraryBlock from './blocks/ItineraryBlock';
@@ -22,14 +23,16 @@ const BLOCK_COMPONENTS: Record<BlockType, React.ComponentType<BlockProps>> = {
 export default function InvitationBlocks({
   data,
   blocks,
+  template = 'clasico',
 }: {
   data: InvitationData;
   blocks: BlockType[];
+  template?: TemplateId;
 }) {
   return (
     <>
       {blocks.map((type) => {
-        const Component = BLOCK_COMPONENTS[type];
+        const Component = type === 'hero' ? HEROES[template] : BLOCK_COMPONENTS[type];
         return <Component key={type} data={data} />;
       })}
     </>

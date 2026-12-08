@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, Users, Phone, MessageSquare } from 'lucide-react';
 import { MEAL_ADULT, MEAL_CHILD, MEAL_SHORT_LABEL, MealType, normalizeMealType } from '@/lib/meal';
 
+// La edad que separa el conteo de niños que pide quien organiza.
+const CHILD_LABEL = 'Niño menor de 12';
+
 interface GuestInput {
   name: string;
   isChild: boolean;
@@ -103,18 +106,21 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
     setGuests(updated);
   };
 
+  const attending = guests.filter((guest) => guest.confirmed === true);
+  const attendingChildren = attending.filter((guest) => guest.isChild).length;
+
   const buildWhatsAppLink = () => {
     const confirmedList = guests
       .filter((guest) => guest.confirmed === true)
       .map(
         (guest) =>
-          `• ${guest.name} (${guest.isChild ? 'Niño' : 'Adulto'} — platillo ${MEAL_SHORT_LABEL[guest.mealType].toLowerCase()})`
+          `• ${guest.name} (${guest.isChild ? CHILD_LABEL : 'Adulto'} — platillo ${MEAL_SHORT_LABEL[guest.mealType].toLowerCase()})`
       )
       .join('\n');
 
     const declinedList = guests
       .filter((guest) => guest.confirmed === false)
-      .map((guest) => `• ${guest.name} (${guest.isChild ? 'Niño' : 'Adulto'})`)
+      .map((guest) => `• ${guest.name} (${guest.isChild ? CHILD_LABEL : 'Adulto'})`)
       .join('\n');
 
     let text = '¡Hola! Confirmamos nuestra asistencia al Bautizo ✨\n\n';
@@ -336,7 +342,7 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
                   </span>
                 </div>
                 <span className="guest-type-tag" style={{ cursor: 'default' }}>
-                  {guest.isChild ? '👶 Niño' : '👨 Adulto'}
+                  {guest.isChild ? `👶 ${CHILD_LABEL}` : '👨 Adulto'}
                 </span>
 
                 {guest.confirmed !== false && (
@@ -387,6 +393,11 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
               </div>
             </div>
           ))}
+
+          <p aria-live="polite" style={{ textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-dark)', marginTop: '1rem' }}>
+            Van a asistir. Adultos: <strong>{attending.length - attendingChildren}</strong>
+            {' · '}Niños menores de 12: <strong>{attendingChildren}</strong>
+          </p>
         </div>
 
         <div className="rsvp-form-group">

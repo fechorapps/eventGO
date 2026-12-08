@@ -14,6 +14,7 @@ import { templateStyle } from '@/lib/invitation/templates';
 import { TEMPLATE_FONTS } from './template-fonts';
 import './templates/base.css';
 import './templates/cirio-de-dia.css';
+import './templates/estampita-florida.css';
 
 interface EventPageProps {
   params: Promise<{ slug: string }>;

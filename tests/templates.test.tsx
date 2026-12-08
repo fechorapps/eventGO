@@ -20,7 +20,7 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const BUILT: TemplateId[] = ['cirio-de-dia'];
+const BUILT: TemplateId[] = ['cirio-de-dia', 'estampita-florida', 'arco-dorado', 'aro-eucalipto'];
 
 test('acento y texto secundario contrastan al menos 4.5:1 con el fondo', () => {
   for (const t of Object.values(TEMPLATES)) {
@@ -72,4 +72,15 @@ test('el editor ofrece los templates disponibles y avisa que mandan sus colores'
     <DesignEditor value={{ ...DEFAULT_DESIGN, template: 'cirio-de-dia' }} onChange={() => {}} />,
   );
   assert.ok(otro.includes('usa sus propios colores'));
+});
+
+test('aro-eucalipto: la fecha se parte en día de la semana, día y mes en hora de México', () => {
+  // 03:00 UTC del 24 sigue siendo sábado 23 en México.
+  const data = makeInvitation({ date: new Date('2027-01-24T03:00:00.000Z'), churchTime: '12:00' });
+  const Hero = HEROES['aro-eucalipto'];
+  const html = renderToStaticMarkup(<Hero data={data} />);
+  assert.match(html, />sábado</);
+  assert.match(html, />23</);
+  assert.match(html, />enero 2027</);
+  assert.match(html, />12:00</);
 });

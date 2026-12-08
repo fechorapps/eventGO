@@ -163,7 +163,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     preloadedRsvp,
     photoLikesByUrl,
   };
-  const blocks = visibleBlocks(parseDesignDocument(null), data);
+  const blocks = visibleBlocks(parseDesignDocument(event.design), data);
 
   // Per-event theming: resolve this event's chosen palette from the
   // catalog (src/lib/themes.ts) and apply it as CSS custom-property

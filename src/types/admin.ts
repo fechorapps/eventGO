@@ -49,6 +49,7 @@ export interface Event {
   subtitle: string | null;
   quote: string | null;
   theme: string;
+  design?: unknown;
   date: string;
   heroBackgroundUrl: string | null;
   detailsBackgroundUrl: string | null;

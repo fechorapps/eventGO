@@ -14,6 +14,7 @@ export function makeInvitation(overrides: Partial<InvitationEvent> = {}): Invita
     detailsBackgroundUrl: null,
     rsvpBackgroundUrl: null,
     theme: 'bautizo-olivos-serenos',
+    design: null,
     parents: 'Laura Prueba, Carlos Prueba',
     godparents: 'Elena Prueba, Miguel Prueba',
     churchName: 'Parroquia de Ejemplo',

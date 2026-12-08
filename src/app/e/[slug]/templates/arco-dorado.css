@@ -1,0 +1,40 @@
+/* Puerta de iglesia: doble arco dorado y mariposas. */
+[data-template='arco-dorado'] .tpl-hero { padding-top: 7.5rem; }
+[data-template='arco-dorado'] .tpl-hero > .section-content-shell {
+  border: 3px solid var(--tpl-line);
+  border-radius: 50% 50% 14px 14px / 120px 120px 14px 14px;
+  padding: 3.5rem 1.4rem 2rem;
+}
+[data-template='arco-dorado'] .tpl-hero > .section-content-shell::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--tpl-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-template='arco-dorado'] .tpl-cross { display: block; margin: 0 auto 0.5rem; }
+[data-template='arco-dorado'] .tpl-title { font-family: var(--font-tpl-display), cursive; font-size: clamp(2.6rem, 12vw, 3.4rem); line-height: 1.1; color: var(--color-gold-dark); max-width: 9em; margin: 0 auto; }
+[data-template='arco-dorado'] .tpl-hero .hero-name { font-family: var(--font-tpl-body), serif; font-size: clamp(1.8rem, 8vw, 2.4rem); color: var(--color-text-dark); margin-top: 0.5rem; }
+[data-template='arco-dorado'] .tpl-butterflies { display: block; width: 130px; margin: 0.25rem auto 0.75rem; }
+[data-template='arco-dorado'] .tpl-portrait {
+  width: 78%;
+  aspect-ratio: 258 / 346;
+  margin: 0 auto 1.25rem;
+  border: 2px solid var(--tpl-line);
+  border-radius: 999px 999px 10px 10px;
+}
+[data-template='arco-dorado'] .tpl-date { font-weight: 600; }
+
+[data-template='arco-dorado'] .section-title { font-size: 2.8rem; line-height: 1.15; }
+[data-template='arco-dorado'] .section-card { border: 2px solid var(--tpl-line); border-radius: 50% 50% 20px 20px / 90px 90px 20px 20px; padding-top: 4.5rem; }
+[data-template='arco-dorado'] :is(#family, #gifts)::before {
+  content: '';
+  display: block;
+  position: static;
+  width: 150px;
+  height: 75px;
+  margin: -1.5rem auto 1rem;
+  border: 0;
+  background: url('/templates/arco-dorado/mariposas.svg') center / contain no-repeat;
+}

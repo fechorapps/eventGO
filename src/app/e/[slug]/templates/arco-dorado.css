@@ -38,3 +38,8 @@
   border: 0;
   background: url('/templates/arco-dorado/mariposas.svg') center / contain no-repeat;
 }
+
+/* El arco es una puerta: en escritorio se queda en una sola columna. */
+@media (min-width: 900px) {
+  [data-template='arco-dorado'] .tpl-hero > .section-content-shell { display: block; max-width: 480px; }
+}

@@ -7,13 +7,14 @@
 }
 [data-template='cirio-de-dia'] .tpl-name-row {
   display: grid;
-  grid-template-columns: 1fr 40%;
+  grid-template-columns: minmax(0, 1fr) 34%;
   align-items: end;
   gap: 0.5rem;
   text-align: left;
 }
 [data-template='cirio-de-dia'] .tpl-art:has(.tpl-portrait) + .tpl-copy .tpl-name-row { margin-top: -4.5rem; position: relative; }
 [data-template='cirio-de-dia'] .tpl-candle { width: 100%; }
+[data-template='cirio-de-dia'] .tpl-hero .hero-name { font-size: clamp(2.4rem, 11vw, 3.6rem); }
 
 [data-template='cirio-de-dia'] #family::before {
   content: '';

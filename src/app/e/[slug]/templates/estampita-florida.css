@@ -7,6 +7,7 @@
   inset: -11px;
   z-index: -1;
   background:
+    linear-gradient(var(--tpl-paper), var(--tpl-paper)) center / calc(100% - 22px) calc(100% - 22px) no-repeat,
     radial-gradient(circle closest-side, #E8C4C0 28%, transparent 32%) 0 0 / 22px 22px round,
     radial-gradient(circle closest-side, var(--tpl-paper) 96%, transparent) 0 0 / 22px 22px round;
 }

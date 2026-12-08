@@ -53,4 +53,5 @@
     align-items: center;
     gap: 3rem;
   }
+  [data-template] .tpl-hero > .section-content-shell:not(:has(.tpl-art)) { display: block; max-width: 430px; }
 }

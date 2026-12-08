@@ -84,3 +84,11 @@ test('aro-eucalipto: la fecha se parte en día de la semana, día y mes en hora 
   assert.match(html, />enero 2027</);
   assert.match(html, />12:00</);
 });
+
+for (const id of ['cirio-de-dia', 'estampita-florida'] as const) {
+  test(`${id}: sin foto no reserva la columna del retrato`, () => {
+    const Hero = HEROES[id];
+    const html = renderToStaticMarkup(<Hero data={makeInvitation({ heroBackgroundUrl: null, photos: [] })} />);
+    assert.ok(!html.includes('tpl-art'));
+  });
+}

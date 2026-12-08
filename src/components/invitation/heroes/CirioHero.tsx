@@ -1,14 +1,16 @@
 import type { BlockProps } from '@/lib/invitation/types';
 import { formatEventDate } from '@/lib/invitation/format';
-import { HeroDetails, HeroShell, Ornament, Portrait } from './shared';
+import { HeroDetails, HeroShell, Ornament, Portrait, heroPhoto } from './shared';
 
 export default function CirioHero({ data }: BlockProps) {
   const { event } = data;
   return (
     <HeroShell id="cirio-de-dia">
-      <div className="tpl-art">
-        <Portrait data={data} />
-      </div>
+      {heroPhoto(data) && (
+        <div className="tpl-art">
+          <Portrait data={data} />
+        </div>
+      )}
       <div className="tpl-copy">
         <div className="tpl-name-row">
           <div>

@@ -1,31 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { InvitationNavItem } from '@/lib/invitation/visibility';
 
 interface InvitationNavProps {
-  showItinerary: boolean;
-  showFamily: boolean;
-  showPhotos: boolean;
+  items: InvitationNavItem[];
 }
 
-interface NavItem {
-  id: string;
-  label: string;
-  className?: string;
-}
-
-export default function InvitationNav({ showItinerary, showFamily, showPhotos }: InvitationNavProps) {
-  const items = useMemo<NavItem[]>(() => [
-    { id: 'ceremony', label: 'Ubicación' },
-    ...(showItinerary ? [{ id: 'itinerary', label: 'Itinerario' }] : []),
-    ...(showFamily ? [{ id: 'family', label: 'Familia' }] : []),
-    ...(showPhotos ? [{ id: 'photos', label: 'Fotos' }] : []),
-    { id: 'gifts', label: 'Regalos' },
-    { id: 'rsvp', label: 'Confirmar', className: 'nav-btn-rsvp' },
-  ], [showFamily, showItinerary, showPhotos]);
-  const [activeSection, setActiveSection] = useState('ceremony');
+export default function InvitationNav({ items }: InvitationNavProps) {
+  const [activeSection, setActiveSection] = useState(items[0]?.id || '');
 
   useEffect(() => {
+    if (items.length === 0) return;
+
     const updateActiveSection = () => {
       const activationLine = window.innerHeight * 0.38;
       let nextActiveSection = items[0]?.id || '';
@@ -49,6 +36,8 @@ export default function InvitationNav({ showItinerary, showFamily, showPhotos }:
       window.removeEventListener('resize', updateActiveSection);
     };
   }, [items]);
+
+  if (items.length === 0) return null;
 
   return (
     <nav className="invitation-nav" aria-label="Secciones de la invitación">

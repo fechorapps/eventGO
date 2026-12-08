@@ -1,4 +1,5 @@
 import { MapPin, Calendar, Church, Wine } from 'lucide-react';
+import { eventHour as getEventHour, formatEventDate, formatEventTime } from '@/lib/invitation/format';
 import type { BlockProps } from '@/lib/invitation/types';
 
 function getGoogleMapsEmbedUrl(
@@ -25,18 +26,9 @@ function getGoogleMapsEmbedUrl(
 
 export default function LocationsBlock({ data }: BlockProps) {
   const { event } = data;
-  const formattedEventDate = event.date.toLocaleDateString('es-MX', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  const eventTimeLabel = event.date.toLocaleTimeString('es-MX', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const eventHour = event.date.getHours();
-  const hideEventTime = eventHour >= 20;
+  const formattedEventDate = formatEventDate(event.date);
+  const eventTimeLabel = formatEventTime(event.date);
+  const hideEventTime = getEventHour(event.date) >= 20;
 
   const churchEmbedUrl = getGoogleMapsEmbedUrl(event.churchMapsUrl, event.churchAddress, event.churchName);
   const hallEmbedUrl = getGoogleMapsEmbedUrl(event.hallMapsUrl, event.hallAddress, event.hallName);
@@ -73,6 +65,13 @@ export default function LocationsBlock({ data }: BlockProps) {
               </div>
               <h3 className="location-title">Ceremonia y recepción</h3>
               <p className="location-name">{event.churchName}</p>
+              {(event.churchTime || event.hallTime) && (
+                <p className="location-time">
+                  {event.churchTime && event.hallTime
+                    ? `Ceremonia: ${event.churchTime} · Recepción: ${event.hallTime}`
+                    : event.churchTime || event.hallTime}
+                </p>
+              )}
               {event.churchAddress && <p className="location-address">{event.churchAddress}</p>}
               {event.churchMapsUrl && (
                 <a
@@ -111,6 +110,7 @@ export default function LocationsBlock({ data }: BlockProps) {
               </div>
               <h3 className="location-title">Ceremonia</h3>
               <p className="location-name">{event.churchName}</p>
+              {event.churchTime && <p className="location-time">{event.churchTime}</p>}
               {event.churchAddress && <p className="location-address">{event.churchAddress}</p>}
               {event.churchMapsUrl && (
                 <a
@@ -149,6 +149,7 @@ export default function LocationsBlock({ data }: BlockProps) {
               </div>
               <h3 className="location-title">Recepción</h3>
               <p className="location-name">{event.hallName}</p>
+              {event.hallTime && <p className="location-time">{event.hallTime}</p>}
               {event.hallAddress && <p className="location-address">{event.hallAddress}</p>}
               {event.hallMapsUrl && (
                 <a

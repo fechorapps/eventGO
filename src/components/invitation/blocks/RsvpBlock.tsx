@@ -1,4 +1,5 @@
 import RsvpForm from '@/components/RsvpForm';
+import { formatRsvpDeadline } from '@/lib/invitation/format';
 import type { BlockProps } from '@/lib/invitation/types';
 
 export default function RsvpBlock({ data }: BlockProps) {
@@ -17,11 +18,7 @@ export default function RsvpBlock({ data }: BlockProps) {
         {event.rsvpDeadline && (
           <p style={{ textAlign: 'center', marginBottom: '2.5rem', color: 'var(--text-muted)' }}>
             Por favor, confirma el número de asistentes de tu familia antes del <strong>
-              {event.rsvpDeadline.toLocaleDateString('es-MX', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
+              {formatRsvpDeadline(event.rsvpDeadline)}
             </strong>.
           </p>
         )}

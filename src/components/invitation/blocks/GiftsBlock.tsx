@@ -1,4 +1,5 @@
 import { Gift } from 'lucide-react';
+import CopyButton from '@/components/invitation/CopyButton';
 import type { BlockProps } from '@/lib/invitation/types';
 
 function formatClabe(value: string) {
@@ -68,6 +69,9 @@ export default function GiftsBlock({ data }: BlockProps) {
             <span className="bank-label">CLABE Interbancaria:</span>
             <span className="bank-value">{formatClabe(event.giftBankClabe)}</span>
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.6rem', color: 'var(--gold-dark)' }}>
+            <CopyButton value={event.giftBankClabe} label="Copiar CLABE" />
+          </div>
         </div>
       )}
 
@@ -109,9 +113,12 @@ export default function GiftsBlock({ data }: BlockProps) {
                     {reg.storeName}
                   </span>
                   {reg.registryNumber && (
-                    <span style={{ fontSize: '0.85rem', marginTop: '0.4rem', opacity: 0.9, fontWeight: 500 }}>
-                      Código: <strong>{reg.registryNumber}</strong>
-                    </span>
+                    <>
+                      <span style={{ fontSize: '0.85rem', marginTop: '0.4rem', opacity: 0.9, fontWeight: 500 }}>
+                        Código: <strong>{reg.registryNumber}</strong>
+                      </span>
+                      <CopyButton value={reg.registryNumber} label="Copiar el número" />
+                    </>
                   )}
                   {destinationUrl && (
                     <a

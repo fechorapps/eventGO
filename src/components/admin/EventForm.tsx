@@ -6,7 +6,14 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Trash2, Plus, Save, Clock, Church, Wine, ShoppingCart, Camera, Gift, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
 import DateField from '@/components/DateField';
+import DesignEditor from '@/components/admin/DesignEditor';
 import ThemePicker from '@/components/admin/ThemePicker';
+import {
+  DEFAULT_DESIGN,
+  isDefaultDesign,
+  parseDesignDocument,
+  type DesignDocument,
+} from '@/lib/invitation/design';
 import { DEFAULT_THEME_ID } from '@/lib/themes';
 import type { Event, TempItineraryInput, TempRegistryInput } from '@/types/admin';
 
@@ -49,6 +56,7 @@ export default function EventForm(props: EventFormProps) {
   const [formSubtitle, setFormSubtitle] = useState('Nuestra Promesa de Amor');
   const [formQuote, setFormQuote] = useState('');
   const [formTheme, setFormTheme] = useState(DEFAULT_THEME_ID);
+  const [formDesign, setFormDesign] = useState<DesignDocument>(DEFAULT_DESIGN);
   const [formDate, setFormDate] = useState('');
   const [formHeroBackgroundUrl, setFormHeroBackgroundUrl] = useState('');
   const [formDetailsBackgroundUrl, setFormDetailsBackgroundUrl] = useState('');
@@ -229,6 +237,7 @@ export default function EventForm(props: EventFormProps) {
     setFormSubtitle('Nuestra Promesa de Amor');
     setFormQuote('Señor, toma mi pequeña vida en tus manos, guíame con tu amor y enséñame a caminar bajo tu luz divina.');
     setFormTheme(DEFAULT_THEME_ID);
+    setFormDesign(DEFAULT_DESIGN);
 
     const futureDate = new Date();
     futureDate.setMonth(futureDate.getMonth() + 3);
@@ -297,6 +306,7 @@ export default function EventForm(props: EventFormProps) {
     setFormSubtitle(event.subtitle || '');
     setFormQuote(event.quote || '');
     setFormTheme(event.theme || DEFAULT_THEME_ID);
+    setFormDesign(parseDesignDocument(event.design ?? null));
     setFormHeroBackgroundUrl(event.heroBackgroundUrl || '');
     setFormDetailsBackgroundUrl(event.detailsBackgroundUrl || '');
     setFormRsvpBackgroundUrl(event.rsvpBackgroundUrl || '');
@@ -564,6 +574,7 @@ export default function EventForm(props: EventFormProps) {
       subtitle: formSubtitle.trim() || null,
       quote: formQuote.trim() || null,
       theme: formTheme,
+      design: isDefaultDesign(formDesign) ? null : formDesign,
       date: new Date(formDate).toISOString(),
       heroBackgroundUrl: formHeroBackgroundUrl.trim() || null,
       detailsBackgroundUrl: formDetailsBackgroundUrl.trim() || null,
@@ -780,6 +791,16 @@ export default function EventForm(props: EventFormProps) {
               celebrantName={formCelebrantName}
               eventTitle={formTitle}
             />
+
+            <div style={{ marginTop: '2rem', paddingTop: '1.75rem', borderTop: '1px solid #e2e8f0' }}>
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '1rem', fontWeight: 700, color: '#0f172a', letterSpacing: 'normal', marginBottom: '0.35rem' }}>
+                Secciones de la invitación
+              </h3>
+              <p className="wiz-card-hint" style={{ marginBottom: '1rem' }}>
+                Activa, apaga o reordena los bloques que verán tus invitados.
+              </p>
+              <DesignEditor value={formDesign} onChange={setFormDesign} />
+            </div>
           </div>
         )}
 

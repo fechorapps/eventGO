@@ -10,6 +10,17 @@ export function formatEventDate(date: Date): string {
   });
 }
 
+/** Fecha del evento partida en piezas, para la portada en columnas. */
+export function formatDateParts(date: Date): { weekday: string; day: string; monthYear: string } {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('es-MX', { timeZone: EVENT_TIME_ZONE, ...options }).format(date);
+  return {
+    weekday: part({ weekday: 'long' }),
+    day: part({ day: 'numeric' }),
+    monthYear: `${part({ month: 'long' })} ${part({ year: 'numeric' })}`,
+  };
+}
+
 export function formatEventTime(date: Date): string {
   return date.toLocaleTimeString('es-MX', {
     hour: '2-digit',

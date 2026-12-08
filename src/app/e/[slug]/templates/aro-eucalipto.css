@@ -1,0 +1,36 @@
+/* Corona de eucalipto alrededor del retrato. */
+[data-template='aro-eucalipto'] .tpl-wreath { position: relative; width: 100%; aspect-ratio: 1; }
+[data-template='aro-eucalipto'] .tpl-wreath-leaves { position: absolute; inset: 0; width: 100%; mix-blend-mode: multiply; }
+[data-template='aro-eucalipto'] .tpl-portrait {
+  position: absolute;
+  top: 21%;
+  left: 21%;
+  width: 58%;
+  height: 58%;
+  object-position: center 8%;
+  border: 1.5px solid var(--tpl-line);
+  outline: 1.5px solid var(--tpl-line);
+  outline-offset: 5px;
+  border-radius: 50%;
+}
+[data-template='aro-eucalipto'] .tpl-kicker { font-style: italic; font-size: 1.1rem; color: var(--color-text-dark); }
+[data-template='aro-eucalipto'] :is(.hero-name, .section-title) { color: var(--color-gold-dark); }
+[data-template='aro-eucalipto'] .tpl-date-columns { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 0.75rem; }
+[data-template='aro-eucalipto'] .tpl-date-columns > span { flex: 0 0 92px; padding: 0.4rem 0; border-block: 1px solid var(--tpl-line); }
+[data-template='aro-eucalipto'] .tpl-date-columns p { line-height: 1.1; }
+[data-template='aro-eucalipto'] .tpl-date-columns strong { display: block; font-weight: 400; font-size: 2.6rem; color: var(--color-gold-dark); }
+[data-template='aro-eucalipto'] .tpl-date-columns p span { display: block; }
+
+[data-template='aro-eucalipto'] .section-title { font-size: 2.9rem; line-height: 1.15; }
+[data-template='aro-eucalipto'] :is(#family, #gifts)::before {
+  content: '';
+  display: block;
+  position: static;
+  width: 300px;
+  max-width: 100%;
+  height: 100px;
+  margin: -2rem auto 1rem;
+  border: 0;
+  background: url('/templates/aro-eucalipto/aro.webp') center -26px / 300px 300px no-repeat;
+  mix-blend-mode: multiply;
+}

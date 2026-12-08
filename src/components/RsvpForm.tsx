@@ -397,7 +397,7 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
           <textarea
             id="comments"
             className="rsvp-input rsvp-textarea"
-            placeholder="Puedes dejar un lindo mensaje para el bebé o alguna nota de alimentación/aclaración."
+            placeholder="Puedes dejar un mensaje o alguna nota de alimentación."
             value={comments}
             onChange={(e) => setComments(e.target.value)}
             disabled={saving}

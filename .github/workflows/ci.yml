@@ -14,20 +14,26 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v4
+
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: 20
-        cache: 'npm'
+        cache: 'pnpm'
 
     - name: Install dependencies
-      run: npm ci
+      run: pnpm install --frozen-lockfile
 
     - name: Generate Prisma Client
-      run: npx prisma generate
+      run: pnpm exec prisma generate
+
+    - name: Run Tests
+      run: pnpm test
 
     - name: Run Build
-      run: npm run build
+      run: pnpm build
       env:
         DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/eventgo?schema=public"
         ADMIN_PASSWORD: "bautizo2026"

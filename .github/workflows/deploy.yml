@@ -155,7 +155,7 @@ jobs:
             docker compose -f docker-compose.production.yml --env-file .env.production up -d
 
             # Make sure the schema is applied before serving traffic.
-            docker compose -f docker-compose.production.yml --env-file .env.production exec -T eventgo npx prisma migrate deploy
+            docker compose -f docker-compose.production.yml --env-file .env.production exec -T eventgo pnpm exec prisma migrate deploy
 
             echo "Waiting for $CONTAINER to become healthy..."
             sleep 5

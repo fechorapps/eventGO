@@ -1,0 +1,47 @@
+/* Estampita de recuerdo: papel con orilla de puntilla sobre fondo rosa. */
+[data-template='estampita-florida'] .tpl-hero { background: #E8C4C0; border-radius: 14px; padding: 7.5rem 14px 22px; }
+[data-template='estampita-florida'] .tpl-hero > .section-content-shell { background: var(--tpl-paper); padding: 2.2rem 1.4rem; }
+[data-template='estampita-florida'] .tpl-hero > .section-content-shell::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  z-index: -1;
+  background:
+    linear-gradient(var(--tpl-paper), var(--tpl-paper)) center / calc(100% - 22px) calc(100% - 22px) no-repeat,
+    radial-gradient(circle closest-side, #E8C4C0 28%, transparent 32%) 0 0 / 22px 22px round,
+    radial-gradient(circle closest-side, var(--tpl-paper) 96%, transparent) 0 0 / 22px 22px round;
+}
+[data-template='estampita-florida'] .tpl-hero > .section-content-shell::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--tpl-line);
+  pointer-events: none;
+}
+[data-template='estampita-florida'] .tpl-portrait {
+  width: 62%;
+  aspect-ratio: 222 / 316;
+  margin: 0 auto 1.25rem;
+  border: 3px solid var(--tpl-line);
+  border-radius: 50%;
+}
+[data-template='estampita-florida'] .tpl-roses { position: absolute; z-index: 3; width: 46%; max-width: 200px; mix-blend-mode: multiply; pointer-events: none; }
+[data-template='estampita-florida'] .tpl-roses-top { top: -4px; left: -4px; }
+[data-template='estampita-florida'] .tpl-roses-bottom { right: -4px; bottom: -4px; width: 30%; max-width: 140px; transform: rotate(180deg); }
+[data-template='estampita-florida'] .tpl-kicker { font-style: italic; font-size: 1rem; }
+
+[data-template='estampita-florida'] :is(.hero-name, .section-title) { color: var(--color-gold-dark); }
+[data-template='estampita-florida'] .tpl-hero .hero-name { font-size: clamp(3.4rem, 16vw, 5rem); }
+[data-template='estampita-florida'] .section-title { font-size: 3.1rem; line-height: 1.05; }
+[data-template='estampita-florida'] .section-card { padding-top: 5.5rem; }
+[data-template='estampita-florida'] .section-card::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 130px;
+  height: 130px;
+  border: 0;
+  background: url('/templates/estampita-florida/rosas.webp') top left / contain no-repeat;
+  mix-blend-mode: multiply;
+}

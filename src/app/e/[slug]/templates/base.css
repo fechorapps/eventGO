@@ -1,0 +1,57 @@
+/* Reglas comunes a los templates. La invitación clásica no lleva data-template. */
+[data-template] {
+  --font-serif: var(--font-tpl-body);
+  --font-sans: var(--font-tpl-body);
+  min-height: 100vh;
+  background: var(--tpl-paper);
+  color: var(--color-text-dark);
+  font-family: var(--font-tpl-body), serif;
+}
+[data-template] * { text-transform: none !important; letter-spacing: normal !important; }
+
+[data-template] .hero-name,
+[data-template] .section-title {
+  font-family: var(--font-tpl-display), serif;
+  font-weight: 400;
+  text-shadow: none;
+  overflow-wrap: break-word;
+}
+[data-template] .section-subtitle { margin-bottom: 0.5rem; font-size: 1rem; }
+
+[data-template] .section-card {
+  background: #fffefb;
+  border: 1px solid color-mix(in srgb, var(--tpl-line) 55%, transparent);
+  border-radius: 20px;
+  padding: 3.5rem 1.5rem;
+  box-shadow: none;
+}
+[data-template] .section-card::before,
+[data-template] .section-card::after { display: none; }
+[data-template] .btn-gold,
+[data-template] .btn-outline { border-radius: 999px; font-size: 1rem; }
+[data-template] .invitation-nav { background: var(--tpl-paper); border-color: var(--tpl-line); border-radius: 24px; }
+[data-template] .invitation-nav a { border-radius: 999px; }
+[data-template] #gifts > .location-icon { display: block !important; }
+[data-template] .footer { border-top-color: var(--tpl-line); }
+
+/* Portada: una columna en celular, retrato y texto lado a lado en escritorio. */
+[data-template] .tpl-hero { padding: 7.5rem 0 2.5rem; }
+/* El fondo propio permite que las acuarelas (multiply) no dejen recuadro blanco. */
+[data-template] .tpl-hero > .section-content-shell { width: 100%; max-width: 430px; background: var(--tpl-paper); }
+[data-template] .tpl-portrait { display: block; object-fit: cover; object-position: center 12%; }
+[data-template] .tpl-hero .hero-name { font-size: clamp(2.8rem, 13vw, 4.2rem); line-height: 1.05; margin-bottom: 0.4rem; }
+[data-template] .tpl-kicker { color: var(--color-gold-dark); font-size: 1.2rem; }
+[data-template] .tpl-quote { font-style: italic; color: var(--color-text-muted); max-width: 34ch; margin: 1.25rem auto 0; }
+[data-template] .tpl-countdown { margin-top: 1.25rem; border-block: 1px solid var(--tpl-line); }
+[data-template] .tpl-scroll { margin-top: 1.25rem; font-size: 0.9rem; color: var(--color-text-muted); }
+
+@media (min-width: 900px) {
+  [data-template] .tpl-hero > .section-content-shell {
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+  }
+  [data-template] .tpl-hero > .section-content-shell:not(:has(.tpl-art)) { display: block; max-width: 430px; }
+}

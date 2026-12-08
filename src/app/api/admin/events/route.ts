@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { verifyAdmin } from '@/lib/auth';
+import { designFromRequest, InvalidDesignError } from '@/lib/invitation/design';
 
 export async function GET(request: Request) {
   try {
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
       subtitle,
       quote,
       theme,
+      design,
       date,
       heroBackgroundUrl,
       detailsBackgroundUrl,
@@ -125,6 +128,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Slug, título, nombre del celebrante y fecha son requeridos' }, { status: 400 });
     }
 
+    let parsedDesign;
+    try {
+      parsedDesign = designFromRequest(design);
+    } catch (err) {
+      if (err instanceof InvalidDesignError) {
+        return NextResponse.json({ error: 'Diseño inválido' }, { status: 400 });
+      }
+      throw err;
+    }
+
     // Check slug uniqueness
     const existing = await prisma.event.findUnique({ where: { slug: slug.trim().toLowerCase() } });
     if (existing) {
@@ -139,6 +152,14 @@ export async function POST(request: Request) {
         subtitle: subtitle?.trim() || 'Mi Bautizo',
         quote: quote?.trim() || null,
         theme: typeof theme === 'string' && theme.trim() ? theme.trim() : undefined,
+        ...(parsedDesign !== undefined
+          ? {
+              design:
+                parsedDesign === null
+                  ? Prisma.DbNull
+                  : (parsedDesign as unknown as Prisma.InputJsonValue),
+            }
+          : {}),
         date: new Date(date),
         heroBackgroundUrl: heroBackgroundUrl?.trim() || null,
         detailsBackgroundUrl: detailsBackgroundUrl?.trim() || null,
@@ -209,6 +230,7 @@ export async function PUT(request: Request) {
       subtitle,
       quote,
       theme,
+      design,
       date,
       heroBackgroundUrl,
       detailsBackgroundUrl,
@@ -239,6 +261,16 @@ export async function PUT(request: Request) {
 
     if (!id || !slug || !title || !celebrantName || !date) {
       return NextResponse.json({ error: 'ID, slug, título, nombre del celebrante y fecha son requeridos' }, { status: 400 });
+    }
+
+    let parsedDesign;
+    try {
+      parsedDesign = designFromRequest(design);
+    } catch (err) {
+      if (err instanceof InvalidDesignError) {
+        return NextResponse.json({ error: 'Diseño inválido' }, { status: 400 });
+      }
+      throw err;
     }
 
     // Check slug uniqueness
@@ -278,6 +310,14 @@ export async function PUT(request: Request) {
         subtitle: subtitle?.trim() || 'Mi Bautizo',
         quote: quote?.trim() || null,
         theme: typeof theme === 'string' && theme.trim() ? theme.trim() : undefined,
+        ...(parsedDesign !== undefined
+          ? {
+              design:
+                parsedDesign === null
+                  ? Prisma.DbNull
+                  : (parsedDesign as unknown as Prisma.InputJsonValue),
+            }
+          : {}),
         date: new Date(date),
         heroBackgroundUrl: heroBackgroundUrl?.trim() || null,
         detailsBackgroundUrl: detailsBackgroundUrl?.trim() || null,

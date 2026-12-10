@@ -35,6 +35,18 @@ export interface DesignDocument {
   pageTitle?: string;
   /** Textos que reescriben los de la plantilla; los ausentes usan el valor por omisión. */
   texts?: Partial<InvitationTexts>;
+  /**
+   * Cómo confirma la familia: 'names' marca a cada integrante que el
+   * organizador dio de alta; 'count' solo dice cuántos adultos y niños van.
+   * Ausente = 'names', como siempre.
+   */
+  rsvpMode?: RsvpMode;
+}
+
+export type RsvpMode = 'names' | 'count';
+
+export function rsvpModeOf(doc: DesignDocument): RsvpMode {
+  return doc.rsvpMode ?? 'names';
 }
 
 export const PAGE_TITLE_MAX = 120;
@@ -123,17 +135,19 @@ export function parseDesignDocument(value: unknown): DesignDocument {
 
   const pageTitle = parsePageTitle(value.pageTitle);
   const texts = parseTexts(value.texts);
+  const rsvpMode = value.rsvpMode === 'count' ? 'count' : undefined;
   return {
     schemaVersion: 1,
     template,
     blocks,
     ...(pageTitle ? { pageTitle } : {}),
     ...(texts ? { texts } : {}),
+    ...(rsvpMode ? { rsvpMode } : {}),
   };
 }
 
 export function isDefaultDesign(doc: DesignDocument): boolean {
-  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template || doc.pageTitle || doc.texts) {
+  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template || doc.pageTitle || doc.texts || doc.rsvpMode) {
     return false;
   }
   if (doc.blocks.length !== DEFAULT_DESIGN.blocks.length) {

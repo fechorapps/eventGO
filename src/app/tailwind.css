@@ -4999,3 +4999,95 @@ body { overflow-x: clip; }
 }
 
 }
+
+/* ---------- Confirmación por cantidad (adultos y niños) ---------- */
+.rsvp-count-form { display: grid; gap: 1.1rem; text-align: left; }
+.rsvp-count-field { display: grid; gap: 0.4rem; }
+.rsvp-count-label { font-size: 0.92rem; font-weight: 500; color: var(--color-text-dark); }
+.rsvp-count-hint { font-size: 0.78rem; color: var(--color-text-muted); }
+.rsvp-count-family { margin: 0; font-size: 1.05rem; color: var(--color-gold-dark); font-weight: 500; }
+.rsvp-count-input {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--color-gold-dark) 45%, transparent);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--color-text-dark);
+  resize: vertical;
+}
+.rsvp-count-input:focus-visible,
+.rsvp-count-choice button:focus-visible,
+.rsvp-count-btn:focus-visible,
+.rsvp-count-submit:focus-visible,
+.rsvp-count-link:focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 2px; }
+.rsvp-count-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.rsvp-count-choice button {
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-gold-dark);
+  background: transparent;
+  color: var(--color-gold-dark);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.rsvp-count-choice button.active { background: var(--color-gold-dark); color: #FFF9EC; }
+.rsvp-count-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.rsvp-count-stepper { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+.rsvp-count-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-gold-dark);
+  background: transparent;
+  color: var(--color-gold-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rsvp-count-btn.filled { background: var(--color-gold-dark); color: #FFF9EC; }
+.rsvp-count-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.rsvp-count-value {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--font-tpl-display, var(--font-serif)), serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--color-text-dark);
+}
+.rsvp-count-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-gold-dark);
+  color: #FFF9EC;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rsvp-count-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.rsvp-count-error { margin: 0; color: #9B1C1C; font-size: 0.9rem; }
+.rsvp-count-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.75rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold-dark) 30%, transparent);
+  border-radius: 18px;
+  text-align: center;
+  color: var(--color-gold-dark);
+}
+.rsvp-count-card p { margin: 0; }
+.rsvp-count-locked-title,
+.rsvp-count-done-title { font-family: var(--font-tpl-display, var(--font-serif)), serif; font-style: italic; font-size: 1.5rem; color: var(--color-text-dark); }
+.rsvp-count-summary { color: var(--color-text-dark); }
+.rsvp-count-link { background: none; border: 0; color: var(--color-gold-dark); text-decoration: underline; font: inherit; cursor: pointer; padding: 0.5rem; min-height: 44px; }

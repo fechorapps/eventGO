@@ -55,6 +55,7 @@ export async function GET(request: Request) {
       invitationSent: rsvp.invitationSent,
       contactPhone: rsvp.contactPhone || '',
       comments: rsvp.comments || '',
+      attending: rsvp.attending,
       side: rsvp.side || null,
       tableId: rsvp.tableId ?? null,
       createdAt: rsvp.createdAt.toISOString(),

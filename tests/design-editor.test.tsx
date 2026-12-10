@@ -30,3 +30,13 @@ test('DesignEditor advierte cuando Confirmación está apagada', () => {
   const html = renderToStaticMarkup(<DesignEditor value={doc} onChange={() => {}} />);
   assert.ok(html.includes('Tus invitados no podrán confirmar asistencia, aunque ya tengan su enlace.'));
 });
+
+test('DesignEditor deja elegir cómo confirman las familias', () => {
+  const html = renderToStaticMarkup(<DesignEditor value={DEFAULT_DESIGN} onChange={() => {}} />);
+  assert.ok(html.includes('Cómo confirman las familias'));
+  const checkedValue = (markup: string) =>
+    (markup.match(/<input[^>]*type="radio"[^>]*>/g) ?? []).find((tag) => tag.includes('checked'))?.match(/value="(\w+)"/)?.[1];
+  assert.equal(checkedValue(html), 'names');
+  const count = renderToStaticMarkup(<DesignEditor value={{ ...DEFAULT_DESIGN, rsvpMode: 'count' }} onChange={() => {}} />);
+  assert.equal(checkedValue(count), 'count');
+});

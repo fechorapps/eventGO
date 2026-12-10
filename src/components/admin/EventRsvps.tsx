@@ -43,12 +43,15 @@ import type { MealType } from '@/lib/meal';
 import { useSelectedEventSlug } from '@/components/admin/selected-event-context';
 import { useIsFamily } from '@/components/admin/admin-role-context';
 import type { RSVP, RSVPFilter, RSVPInvitedByFilter, GuestInput } from '@/types/admin';
+import { parseDesignDocument, rsvpModeOf } from '@/lib/invitation/design';
+import { countsFromGuests } from '@/lib/rsvp-count';
 
 interface EventSummary {
   id: number;
   slug: string;
   title: string;
   celebrantName: string;
+  design?: unknown;
 }
 
 export default function EventRsvps({ eventId }: { eventId: number }) {
@@ -56,6 +59,9 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
   const router = useRouter();
 
   const [event, setEvent] = useState<EventSummary | null>(null);
+  // Confirmación por cantidad: la familia se da de alta solo con nombre y
+  // teléfono, y ella misma dice cuántos adultos y niños van.
+  const isCount = event ? rsvpModeOf(parseDesignDocument(event.design)) === 'count' : false;
   const [eventLoading, setEventLoading] = useState(true);
   const [eventNotFound, setEventNotFound] = useState(false);
 
@@ -131,7 +137,19 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
     setRsvpAddError('');
   };
 
-  const getFamilyRsvpStatus = (rsvp: RSVP) => {
+  // useCallback: depende del modo del evento, que llega después que las familias.
+  const getFamilyRsvpStatus = useCallback((rsvp: RSVP) => {
+    if (isCount) {
+      if (rsvp.attending === false) {
+        return { key: 'declined' as const, label: 'No asiste', className: 'status-declined', summary: 'No podrán ir' };
+      }
+      if (rsvp.attending === true) {
+        const { adults, children } = countsFromGuests(rsvp.guests);
+        return { key: 'confirmed' as const, label: 'Confirmada', className: 'status-confirmed', summary: countLabel(adults, children) };
+      }
+      return { key: 'pending' as const, label: 'Pendiente', className: 'status-pending', summary: 'Sin respuesta' };
+    }
+
     const totalGuests = rsvp.guests.length;
 
     if (totalGuests === 0) {
@@ -154,7 +172,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
     }
 
     return { key: 'pending' as const, label: 'Pendiente', className: 'status-pending', summary: `${totalGuests} pendientes` };
-  };
+  }, [isCount]);
 
   const fetchEvent = useCallback(async () => {
     setEventLoading(true);
@@ -466,12 +484,12 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
       return;
     }
 
-    if (!newInvitedBy.trim()) {
+    if (!isCount && !newInvitedBy.trim()) {
       setRsvpAddError('Selecciona el lado de la invitación (Papá, Mamá o Bebés).');
       return;
     }
 
-    if (newGuestsList.length === 0) {
+    if (!isCount && newGuestsList.length === 0) {
       setRsvpAddError('Agrega al menos un integrante a la familia.');
       return;
     }
@@ -645,7 +663,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
       else if (st === 'declined') counts.declined++;
     });
     return counts;
-  }, [sourceFilteredRsvps]);
+  }, [sourceFilteredRsvps, getFamilyRsvpStatus]);
 
   // Dynamic counts for invitation filters (within selected side)
   const invitationCounts = useMemo(() => {
@@ -676,7 +694,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
 
       return matchesSearch && matchesStatus && matchesInvitation;
     });
-  }, [sourceFilteredRsvps, rsvpSearchTerm, rsvpStatusFilter, rsvpInvitationFilter]);
+  }, [sourceFilteredRsvps, rsvpSearchTerm, rsvpStatusFilter, rsvpInvitationFilter, getFamilyRsvpStatus]);
 
   const isAnyFilterActive =
     rsvpSearchTerm.trim() !== '' ||
@@ -937,7 +955,9 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         )}
                       </div>
                       <p className="rsvp-modal-subtitle">
-                        {editingRsvpId
+                        {isCount
+                          ? 'Solo nombre y teléfono: la familia indica en su enlace cuántos adultos y niños van.'
+                          : editingRsvpId
                           ? 'Gestiona datos de contacto, integrantes, platillos y confirmación.'
                           : 'Captura los datos de la familia, sus integrantes y requerimientos.'}
                       </p>
@@ -946,6 +966,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
 
                   {/* Header Summary & Close */}
                   <div className="rsvp-header-summary">
+{!isCount && (<>
                     <div className="rsvp-header-stat">
                       <Users size={14} style={{ color: 'var(--gold-dark)' }} />
                       <span>{newGuestsList.length} {newGuestsList.length === 1 ? 'persona' : 'personas'}</span>
@@ -955,6 +976,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                       <span style={{ color: '#cbd5e1' }}>·</span>
                       <span>{MEAL_EMOJI[MEAL_CHILD]} {newGuestsList.filter(g => g.mealType === MEAL_CHILD).length}</span>
                     </div>
+</>)}
                     <button
                       type="button"
                       onClick={resetRsvpForm}
@@ -1023,7 +1045,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                           </div>
                         </div>
 
-                        {/* Lado de Invitación */}
+                        {!isCount && (<>
+{/* Lado de Invitación */}
                         <div>
                           <label className="rsvp-modern-label">
                             Lado de Invitación <span style={{ color: '#dc2626' }}>*</span>
@@ -1060,6 +1083,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                             )}
                           </div>
                         </div>
+</>)}
 
                         {/* Estado de Invitación */}
                         <div>
@@ -1090,7 +1114,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                       </div>
                     </div>
 
-                    {/* SECTION 2: INTEGRANTES Y PLATILLOS */}
+                    {!isCount && (<>
+{/* SECTION 2: INTEGRANTES Y PLATILLOS */}
                     <div className="rsvp-modal-section">
                       <div className="rsvp-modal-section-header">
                         <div className="rsvp-modal-section-title">
@@ -1309,12 +1334,13 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         </div>
                       </div>
                     </div>
+</>)}
 
                     {/* SECTION 3: NOTAS Y OBSERVACIONES */}
                     <div className="rsvp-modal-section">
                       <div className="rsvp-modal-section-title">
                         <Info size={16} />
-                        <span>3. Notas, Alergias o Solicitudes Especiales</span>
+                        <span>{isCount ? '2' : '3'}. Notas, Alergias o Solicitudes Especiales</span>
                       </div>
                       <div style={{ marginBottom: 0 }}>
                         <textarea
@@ -1331,7 +1357,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
 
                   {/* 3. Sticky Footer */}
                   <div className="rsvp-modal-footer">
-                    <div className="rsvp-footer-summary">
+                    {!isCount && (
+<div className="rsvp-footer-summary">
                       <span>
                         Total: <strong>{newGuestsList.length}</strong> {newGuestsList.length === 1 ? 'persona' : 'personas'} (
                         {newGuestsList.filter(g => !g.isChild).length} adultos, {newGuestsList.filter(g => g.isChild).length} niños
@@ -1342,7 +1369,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         <strong style={{ color: '#15803d' }}>{newGuestsList.filter(g => g.confirmed === true).length}</strong> confirmados
                       </span>
                     </div>
-
+)}
                     <div className="rsvp-footer-actions">
                       <button
                         type="button"
@@ -1398,7 +1425,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                 )}
               </div>
 
-              {/* Lado Origin Selector (Row 1) */}
+              {!isCount && (<>
+{/* Lado Origin Selector (Row 1) */}
               <div className="filter-chip-track">
                 <button
                   type="button"
@@ -1445,6 +1473,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                   <span className="filter-chip-count">{sideCounts.bebes}</span>
                 </button>
               </div>
+</>)}
 
               {/* Action Buttons */}
               <div className="toolbar-actions">
@@ -1627,7 +1656,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                       <th style={{ width: '31%' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <Utensils size={13} style={{ color: '#64748b' }} />
-                          <span>Integrantes & Menú</span>
+                          <span>{isCount ? 'Asistentes' : 'Integrantes & Menú'}</span>
                         </div>
                       </th>
                       <th style={{ width: '9%' }}>
@@ -1670,7 +1699,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                   </span>
                                 </div>
                                 <div style={{ fontSize: '0.68rem', color: '#475569', marginTop: '0.25rem' }}>
-                                  Lado: <strong style={{ color: '#475569' }}>{formatInvitedByLabel(rsvp.invitedBy)}</strong> · {new Date(rsvp.createdAt).toLocaleDateString('es-MX')}
+                                  {!isCount && <>Lado: <strong style={{ color: '#475569' }}>{formatInvitedByLabel(rsvp.invitedBy)}</strong> · </>}{new Date(rsvp.createdAt).toLocaleDateString('es-MX')}
                                 </div>
                               </div>
                             </div>
@@ -1730,7 +1759,10 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
 
                           {/* 4. Integrantes & Menús */}
                           <td>
-                            <div className="guest-micro-list">
+                            {isCount ? (
+                              <span style={{ fontSize: '0.8rem', color: '#475569' }}>{getFamilyRsvpStatus(rsvp).summary}</span>
+                            ) : (
+<div className="guest-micro-list">
                               {rsvp.guests.map((guest) => {
                                 const mealType = normalizeMealType(guest.mealType, guest.isChild);
                                 const mismatch = isMealMismatch(guest.isChild, mealType);
@@ -1784,6 +1816,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                 );
                               })}
                             </div>
+)}
                           </td>
 
                           {/* 5. Comentarios / Notas */}
@@ -1887,7 +1920,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                             </span>
                           </div>
                           <div style={{ fontSize: '0.68rem', color: '#475569', marginTop: '0.25rem' }}>
-                            Lado: <strong style={{ color: '#475569' }}>{formatInvitedByLabel(rsvp.invitedBy)}</strong> · {new Date(rsvp.createdAt).toLocaleDateString('es-MX')}
+                            {!isCount && <>Lado: <strong style={{ color: '#475569' }}>{formatInvitedByLabel(rsvp.invitedBy)}</strong> · </>}{new Date(rsvp.createdAt).toLocaleDateString('es-MX')}
                           </div>
                         </div>
                       </div>
@@ -1927,7 +1960,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         </button>
                       </div>
 
-                      <div className="rsvp-mobile-chip-row">
+                      {!isCount && (
+<div className="rsvp-mobile-chip-row">
                         {rsvp.guests.map((guest) => {
                           const dotClass = guest.confirmed === true ? 'confirmed' : guest.confirmed === false ? 'declined' : 'pending';
                           return (
@@ -1938,6 +1972,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                           );
                         })}
                       </div>
+)}
 
                       {rsvp.comments && (
                         <div className="comments-callout">
@@ -2444,4 +2479,9 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
 
     </div>
   );
+}
+
+function countLabel(adults: number, children: number): string {
+  const a = `${adults} ${adults === 1 ? 'adulto' : 'adultos'}`;
+  return children > 0 ? `${a} · ${children} ${children === 1 ? 'niño' : 'niños'}` : a;
 }

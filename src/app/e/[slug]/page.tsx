@@ -6,7 +6,7 @@ import { Heart, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/db';
-import { parseDesignDocument } from '@/lib/invitation/design';
+import { parseDesignDocument, rsvpModeOf } from '@/lib/invitation/design';
 import type { InvitationData } from '@/lib/invitation/types';
 import { navItems, visibleBlocks } from '@/lib/invitation/visibility';
 import { getTheme } from '@/lib/themes';
@@ -173,9 +173,11 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const design = parseDesignDocument(event.design);
   const data: InvitationData = {
     event,
-    preloadedRsvp,
+    // El enlace de una familia solo precarga su pase en la invitación de su evento.
+    preloadedRsvp: preloadedRsvp?.eventId === event.id ? preloadedRsvp : null,
     photoLikesByUrl,
     texts: resolveTexts(design),
+    rsvpMode: rsvpModeOf(design),
   };
   const Farewell = FAREWELLS[design.template];
   const blocks = visibleBlocks(design, data);

@@ -62,6 +62,16 @@
 }
 [data-template='cirio-de-dia'] .cirio-person-role { color: var(--color-gold-dark); font-size: 0.9rem; }
 
+/* Código de vestimenta: una sola línea protagonista, como la hora. */
+[data-template='cirio-de-dia'] .cirio-dress-code {
+  font-family: var(--font-tpl-display), serif;
+  font-style: italic;
+  font-size: clamp(2.2rem, 11vw, 2.9rem);
+  line-height: 1.1;
+  color: var(--color-gold-dark);
+  margin-top: 0.9rem;
+}
+
 /* Misa y recepción: alineadas a la izquierda, la hora como protagonista. */
 [data-template='cirio-de-dia'] .cirio-venue,
 [data-template='cirio-de-dia'] .cirio-venue .section-title { text-align: left; }

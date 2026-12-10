@@ -7,6 +7,7 @@ import { TEMPLATE_BLOCKS } from './template-blocks';
 import PhotosBlock from './blocks/PhotosBlock';
 import LocationsBlock from './blocks/LocationsBlock';
 import ItineraryBlock from './blocks/ItineraryBlock';
+import DressCodeBlock from './blocks/DressCodeBlock';
 import FamilyBlock from './blocks/FamilyBlock';
 import GiftsBlock from './blocks/GiftsBlock';
 import RsvpBlock from './blocks/RsvpBlock';
@@ -16,6 +17,7 @@ const BLOCK_COMPONENTS: Record<BlockType, React.ComponentType<BlockProps>> = {
   photos: PhotosBlock,
   locations: LocationsBlock,
   itinerary: ItineraryBlock,
+  dressCode: DressCodeBlock,
   family: FamilyBlock,
   gifts: GiftsBlock,
   rsvp: RsvpBlock,

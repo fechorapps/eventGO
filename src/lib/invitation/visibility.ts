@@ -18,7 +18,9 @@ function hasBlockContent(type: BlockType, data: InvitationData): boolean {
     case 'photos':
       return event.photos.length > 0 || Boolean(event.heroBackgroundUrl);
     case 'itinerary':
-      return event.itinerary.length > 0 || Boolean(event.dressCode);
+      return event.itinerary.length > 0;
+    case 'dressCode':
+      return Boolean(event.dressCode?.trim());
     case 'family':
       return parseNames(event.parents).length > 0 || parseNames(event.godparents).length > 0;
     case 'hero':

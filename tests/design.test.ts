@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BLOCK_TYPES,
   DEFAULT_DESIGN,
   InvalidDesignError,
   designFromRequest,
@@ -31,7 +32,7 @@ test('hero primero y encendido; descarta desconocidos y duplicados; faltantes al
     { type: 'hero', enabled: true },
     { type: 'rsvp', enabled: true },
   ]);
-  assert.equal(d.blocks.length, 7);
+  assert.equal(d.blocks.length, BLOCK_TYPES.length);
   assert.ok(d.blocks.slice(2).every((b) => !b.enabled));
 });
 

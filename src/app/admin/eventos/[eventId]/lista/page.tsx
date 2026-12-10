@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
-import { keepFamilyInItsEvent } from '@/lib/admin/pages';
+import { getAdminSession } from '@/lib/auth';
+import { can } from '@/lib/admin/policy';
 import { buildGuestReport, type ReportRow } from '@/lib/guest-report';
 import { parseDesignDocument, rsvpModeOf } from '@/lib/invitation/design';
 import { formatLongDate } from '@/lib/invitation/format';
@@ -21,9 +23,18 @@ async function loadEvent(eventId: number) {
   });
 }
 
+// Esta página lee datos en el servidor, así que valida la sesión ella misma:
+// el layout del panel muestra el login sin sesión, pero Next igual enviaría lo
+// que la página haya consultado.
+async function mayRead(eventId: number): Promise<boolean> {
+  return can(await getAdminSession(), 'event:read', eventId);
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // El título es el nombre sugerido del archivo al guardar como PDF.
-  const event = await loadEvent(parseInt((await params).eventId, 10));
+  const eventId = parseInt((await params).eventId, 10);
+  if (!(await mayRead(eventId))) return { title: 'Lista de invitados' };
+  const event = await loadEvent(eventId);
   return { title: event ? `Lista de invitados - ${event.celebrantName}` : 'Lista de invitados' };
 }
 
@@ -41,7 +52,7 @@ function Phone({ row }: { row: ReportRow }) {
 
 export default async function GuestListPage({ params }: Params) {
   const eventId = parseInt((await params).eventId, 10);
-  await keepFamilyInItsEvent(eventId);
+  if (!(await mayRead(eventId))) redirect('/admin');
   const event = await loadEvent(eventId);
   if (!event) notFound();
 

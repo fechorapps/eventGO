@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { ensureUniqueRsvpSlug } from '@/lib/rsvp-slug';
 import { normalizeMealType } from '@/lib/meal';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 
 interface RsvpGuestPayload {
   name: string;
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
         // this RSVP's own private slug, or an authenticated admin, may
         // overwrite it.
         const isOwner = typeof rsvpSlug === 'string' && rsvpSlug.length > 0 && rsvpSlug === existingRsvp.slug;
-        if (!isOwner && !(await verifyAdmin())) {
+        if (!isOwner && (await requireAdmin('rsvps:manage', existingRsvp.eventId)).denied) {
           return NextResponse.json(
             { error: 'No autorizado para modificar esta confirmación.' },
             { status: 401 }

@@ -42,6 +42,8 @@ export interface EventGiftRegistry {
 }
 
 export interface Event {
+  /** Solo en la lista del dueño: si la familia tiene contraseña para entrar. */
+  familyAccess?: boolean;
   id: number;
   slug: string;
   title: string;

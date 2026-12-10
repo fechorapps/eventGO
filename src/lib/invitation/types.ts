@@ -3,8 +3,10 @@ import type { Prisma } from '@prisma/client';
 import type RsvpForm from '@/components/RsvpForm';
 import type { InvitationTexts } from './texts';
 
+// Sin adminPasswordHash: el cliente de Prisma lo omite siempre (src/lib/db.ts).
 export type InvitationEvent = Prisma.EventGetPayload<{
   include: { itinerary: true; photos: true; giftRegistries: true };
+  omit: { adminPasswordHash: true };
 }>;
 
 export interface InvitationData {

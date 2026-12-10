@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import EventRsvps from '@/components/admin/EventRsvps';
+import { keepFamilyInItsEvent } from '@/lib/admin/pages';
 
 export default async function EventRsvpsPage({ params }: { params: Promise<{ eventId: string }> }) {
   const resolvedParams = await params;
@@ -14,5 +15,6 @@ export default async function EventRsvpsPage({ params }: { params: Promise<{ eve
     );
   }
 
+  await keepFamilyInItsEvent(eventId);
   return <EventRsvps eventId={eventId} />;
 }

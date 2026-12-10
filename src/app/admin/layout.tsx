@@ -4,7 +4,8 @@ import './metronic.css';
 import { AdminHeader } from '@/components/admin/header';
 import { AdminLoginGate } from '@/components/admin/AdminLoginGate';
 import { SelectedEventProvider } from '@/components/admin/selected-event-context';
-import { verifyAdmin } from '@/lib/auth';
+import { AdminRoleProvider, type AdminRole } from '@/components/admin/admin-role-context';
+import { getAdminSession } from '@/lib/auth';
 import { ADMIN_TITLE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -12,17 +13,25 @@ export const metadata: Metadata = {
 };
 
 // The login flow's router.refresh() (in AdminLoginGate) only re-runs this
-// layout's server-side verifyAdmin() check if the segment is dynamic —
+// layout's server-side getAdminSession() check if the segment is dynamic —
 // on a fully static/cached segment, refresh() silently no-ops. cookies()
-// inside verifyAdmin() already forces dynamic rendering today; this export
+// inside getAdminSession() already forces dynamic rendering today; this export
 // makes that dependency explicit instead of implicit, so it can't be lost
 // by a future refactor that moves the auth check elsewhere.
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const authenticated = await verifyAdmin();
+  const session = await getAdminSession();
+  const authenticated = session !== null;
+  // Al cliente solo le llega el rol, nunca el token ni la huella.
+  const role: AdminRole = !session
+    ? null
+    : session.role === 'owner'
+      ? { role: 'owner' }
+      : { role: 'event', eventId: session.eventId };
 
   return (
+    <AdminRoleProvider value={role}>
     <SelectedEventProvider>
       <div className="metronic-scope min-h-screen flex flex-col bg-background text-foreground">
         <AdminHeader authenticated={authenticated} />
@@ -31,5 +40,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </div>
       </div>
     </SelectedEventProvider>
+    </AdminRoleProvider>
   );
 }

@@ -1,5 +1,4 @@
 import { randomUUID } from 'crypto';
-import type { PrismaClient } from '@prisma/client';
 
 function slugify(value: string) {
   return value
@@ -20,7 +19,8 @@ export function generateRsvpSlug(familyName: string) {
 // El slug de un RSVP es único (@unique) y es lo que arma la liga personalizada
 // /e/<evento>?f=<slug>. Genera uno libre de colisiones antes de persistir.
 export async function ensureUniqueRsvpSlug(
-  client: Pick<PrismaClient['rsvp'], 'findUnique'> | PrismaClient['rsvp'],
+  // Solo hace falta saber si un slug ya existe; así acepta cualquier cliente.
+  client: { findUnique(args: { where: { slug: string } }): Promise<unknown> },
   familyName: string
 ): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt++) {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 
 const SIDES = ['MAMA', 'PAPA', 'UNASSIGNED'] as const;
 type Side = (typeof SIDES)[number];
@@ -12,9 +12,8 @@ function isSide(value: unknown): value is Side {
 // GET /api/admin/tables?eventId=1 -> lista de mesas del evento
 export async function GET(request: Request) {
   try {
-    if (!(await verifyAdmin())) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('seating:manage');
+    if (guard.denied) return guard.denied;
 
     const { searchParams } = new URL(request.url);
     const eventId = parseInt(searchParams.get('eventId') || '', 10);
@@ -37,9 +36,8 @@ export async function GET(request: Request) {
 // POST /api/admin/tables { eventId, side, seats?, name? } -> crea una mesa
 export async function POST(request: Request) {
   try {
-    if (!(await verifyAdmin())) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('seating:manage');
+    if (guard.denied) return guard.denied;
 
     const body = await request.json();
     const eventId = Number(body?.eventId);
@@ -80,9 +78,8 @@ export async function POST(request: Request) {
 // PUT /api/admin/tables { id, name?, seats?, side?, position? } -> actualiza una mesa
 export async function PUT(request: Request) {
   try {
-    if (!(await verifyAdmin())) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('seating:manage');
+    if (guard.denied) return guard.denied;
 
     const body = await request.json();
     const id = Number(body?.id);
@@ -134,9 +131,8 @@ export async function PUT(request: Request) {
 // DELETE /api/admin/tables?id=1 -> borra una mesa; ?eventId=1&reset=true vacía todo el acomodo
 export async function DELETE(request: Request) {
   try {
-    if (!(await verifyAdmin())) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('seating:manage');
+    if (guard.denied) return guard.denied;
 
     const { searchParams } = new URL(request.url);
     if (searchParams.get('reset') === 'true') {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 
 // Live "is this slug free" check used by the Crear/Editar Evento wizard
 // to auto-dedupe a title-derived slug before the organizer ever sees it.
@@ -8,10 +8,8 @@ import { verifyAdmin } from '@/lib/auth';
 // just exposed as a cheap read for the client to poll while typing.
 export async function GET(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('event:design');
+    if (guard.denied) return guard.denied;
 
     const { searchParams } = new URL(request.url);
     const slug = searchParams.get('slug')?.trim().toLowerCase() || '';

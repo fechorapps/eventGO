@@ -473,7 +473,7 @@ export default function EventForm(props: EventFormProps) {
           return 'Completa el celebrante, título, identificador URL y fecha del evento.';
         }
         if (!/^[a-z0-9-]+$/.test(formSlug.trim().toLowerCase())) {
-          return 'El identificador URL (slug) solo puede contener letras minúsculas, números y guiones (ej. bautizo-gael).';
+          return 'El identificador URL (slug) solo puede contener letras minúsculas, números y guiones (ej. mi-evento).';
         }
         return null;
       case 3:
@@ -532,7 +532,7 @@ export default function EventForm(props: EventFormProps) {
 
     const slugRegex = /^[a-z0-9-]+$/;
     if (!slugRegex.test(formSlug.trim().toLowerCase())) {
-      setFormError('El identificador URL (slug) solo puede contener letras minúsculas, números y guiones (ej. bautizo-gael).');
+      setFormError('El identificador URL (slug) solo puede contener letras minúsculas, números y guiones (ej. mi-evento).');
       return;
     }
 

@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './metronic.css';
 import { AdminHeader } from '@/components/admin/header';
 import { AdminLoginGate } from '@/components/admin/AdminLoginGate';
 import { SelectedEventProvider } from '@/components/admin/selected-event-context';
 import { verifyAdmin } from '@/lib/auth';
+import { ADMIN_TITLE } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: ADMIN_TITLE,
+};
 
 // The login flow's router.refresh() (in AdminLoginGate) only re-runs this
 // layout's server-side verifyAdmin() check if the segment is dynamic —

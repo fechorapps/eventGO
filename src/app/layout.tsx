@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import { SITE_TITLE } from "@/lib/site";
 import "./tailwind.css";
 
 // Auto-hospedadas con next/font: elimina el @import render-blocking de Google
@@ -18,7 +19,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Bautizo Gael Negrete González",
+  title: SITE_TITLE,
   description: "Invitaciones digitales elegantes para tus eventos.",
 };
 

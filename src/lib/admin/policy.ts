@@ -13,10 +13,13 @@ export type AdminAction =
   | 'geocode'
   | 'access:manage'; // crear o quitar la contraseña de la familia
 
-// Lo que la familia puede hacer, siempre dentro de su propio evento.
-const EVENT_SCOPED: ReadonlySet<AdminAction> = new Set(['event:read', 'event:update', 'rsvps:manage']);
-// Lo que no apunta a ningún evento y la familia necesita para editar.
-const EVENT_ROLE_GLOBAL: ReadonlySet<AdminAction> = new Set(['upload', 'geocode']);
+// Lo que la familia puede hacer, siempre dentro de su propio evento: ver el
+// evento y administrar sus invitados. Los datos de la invitación los edita el
+// organizador.
+const EVENT_SCOPED: ReadonlySet<AdminAction> = new Set(['event:read', 'rsvps:manage']);
+// Lo que no apunta a ningún evento y la familia puede usar. Hoy nada: subir
+// fotos y buscar en el mapa solo sirven para editar la invitación.
+const EVENT_ROLE_GLOBAL: ReadonlySet<AdminAction> = new Set<AdminAction>();
 
 /**
  * Única regla de permisos del panel. `eventId` es el evento al que apunta la

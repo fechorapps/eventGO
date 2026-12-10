@@ -57,17 +57,18 @@ test('el dueño puede todo', () => {
   for (const a of actions) assert.equal(can(owner, a, 9), true, a);
 });
 
-test('la familia solo administra invitados y datos de su propio evento', () => {
-  for (const a of ['event:read', 'event:update', 'rsvps:manage'] as AdminAction[]) {
+test('la familia solo administra los invitados de su propio evento', () => {
+  for (const a of ['event:read', 'rsvps:manage'] as AdminAction[]) {
     assert.equal(can(family, a, 2), true, `${a} en su evento`);
     assert.equal(can(family, a, 3), false, `${a} en otro evento`);
     assert.equal(can(family, a, null), false, `${a} sin evento`);
   }
-  for (const a of ['events:list', 'events:create', 'events:delete', 'event:design', 'seating:manage', 'access:manage'] as AdminAction[]) {
+  for (const a of ['events:list', 'events:create', 'events:delete', 'event:update', 'event:design', 'seating:manage', 'access:manage'] as AdminAction[]) {
     assert.equal(can(family, a, 2), false, a);
   }
-  assert.equal(can(family, 'upload'), true);
-  assert.equal(can(family, 'geocode'), true);
+  // Subir fotos y buscar en el mapa solo los usa el editor de la invitación.
+  assert.equal(can(family, 'upload'), false);
+  assert.equal(can(family, 'geocode'), false);
   assert.equal(can(null, 'event:read', 2), false);
   assert.equal(can(null, 'upload'), false);
 });

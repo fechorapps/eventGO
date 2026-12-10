@@ -15,6 +15,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
     );
   }
 
-  await keepFamilyInItsEvent(eventId);
+  // La familia no edita la invitación: se queda en la lista de su evento.
+  await keepFamilyInItsEvent();
   return <EventForm mode="edit" eventId={eventId} />;
 }

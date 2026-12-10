@@ -8,18 +8,20 @@ export const MEAL_ADULT: MealType = 'ADULTO';
 export const MEAL_CHILD: MealType = 'NINO';
 
 export const MEAL_LABEL: Record<MealType, string> = {
-  ADULTO: 'Menú',
-  NINO: 'Hamburguesa',
+  ADULTO: 'Menú adulto',
+  NINO: 'Menú niño',
 };
 
-export const MEAL_SHORT_LABEL: Record<MealType, string> = {
-  ADULTO: 'Menú',
-  NINO: 'Hamburguesa',
+export const MEAL_SHORT_LABEL = MEAL_LABEL;
+
+export const MEAL_PLURAL_LABEL: Record<MealType, string> = {
+  ADULTO: 'Menús adulto',
+  NINO: 'Menús niño',
 };
 
 export const MEAL_EMOJI: Record<MealType, string> = {
   ADULTO: '🍽️',
-  NINO: '🍔',
+  NINO: '🧒',
 };
 
 // Normaliza lo que llegue del cliente o de la base. Si el invitado todavía no

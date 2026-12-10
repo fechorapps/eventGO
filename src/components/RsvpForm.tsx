@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Send, Users, Phone, MessageSquare } from 'lucide-react';
-import { MEAL_ADULT, MEAL_CHILD, MEAL_SHORT_LABEL, MealType, normalizeMealType } from '@/lib/meal';
+import { MEAL_ADULT, MEAL_CHILD, MEAL_EMOJI, MEAL_LABEL, MEAL_SHORT_LABEL, MealType, normalizeMealType } from '@/lib/meal';
 
 // La edad que separa el conteo de niños que pide quien organiza.
 const CHILD_LABEL = 'Niño menor de 12';
@@ -356,7 +356,7 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
                         disabled={saving}
                         aria-pressed={guest.mealType === MEAL_ADULT}
                       >
-                        🍽️ Menú
+                        {MEAL_EMOJI[MEAL_ADULT]} {MEAL_LABEL[MEAL_ADULT]}
                       </button>
                       <button
                         type="button"
@@ -365,7 +365,7 @@ export default function RsvpForm({ eventId, slug, rsvpPhone, preloadedRsvp }: Rs
                         disabled={saving}
                         aria-pressed={guest.mealType === MEAL_CHILD}
                       >
-                        🍔 Hamburguesa
+                        {MEAL_EMOJI[MEAL_CHILD]} {MEAL_LABEL[MEAL_CHILD]}
                       </button>
                     </div>
                   </div>

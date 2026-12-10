@@ -33,6 +33,8 @@ import {
   MEAL_ADULT,
   MEAL_CHILD,
   MEAL_EMOJI,
+  MEAL_LABEL,
+  MEAL_PLURAL_LABEL,
   MEAL_SHORT_LABEL,
   isMealMismatch,
   normalizeMealType,
@@ -834,7 +836,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
               <div className="stat-value">
                 {totalAdultMealsConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalAdultMeals}</span>
               </div>
-              <div className="stat-label">🍽️ Menús</div>
+              <div className="stat-label">{MEAL_EMOJI[MEAL_ADULT]} {MEAL_PLURAL_LABEL[MEAL_ADULT]}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                 Confirmados / Esperados Netos
               </div>
@@ -855,18 +857,18 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
             <div
               className="stat-card kpi-card-clickable"
               onClick={() => { setActiveKpiModal('child_meals'); setKpiModalSearch(''); }}
-              title="Haz clic para ver quién consumirá hamburguesa"
+              title="Haz clic para ver quién consumirá menú niño"
             >
               <div className="stat-value">
                 {totalChildMealsConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalChildMeals}</span>
               </div>
-              <div className="stat-label">🍔 Hamburguesas</div>
+              <div className="stat-label">{MEAL_EMOJI[MEAL_CHILD]} {MEAL_PLURAL_LABEL[MEAL_CHILD]}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                 Confirmadas / Esperadas Netas
               </div>
               {adultsWithChildMealConfirmed > 0 ? (
                 <div style={{ fontSize: '0.75rem', color: '#c2410c', marginTop: '4px', fontWeight: 600 }}>
-                  Incluye {adultsWithChildMealConfirmed} adulto{adultsWithChildMealConfirmed === 1 ? '' : 's'} con hamburguesa
+                  Incluye {adultsWithChildMealConfirmed} adulto{adultsWithChildMealConfirmed === 1 ? '' : 's'} con menú niño
                 </div>
               ) : (
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -874,7 +876,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                 </div>
               )}
               <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Hamburguesas ➔
+                Ver {MEAL_PLURAL_LABEL[MEAL_CHILD]} ➔
               </div>
             </div>
 
@@ -945,7 +947,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                     <div className="rsvp-header-stat">
                       <span>🍽️ {newGuestsList.filter(g => g.mealType === MEAL_ADULT).length}</span>
                       <span style={{ color: '#cbd5e1' }}>·</span>
-                      <span>🍔 {newGuestsList.filter(g => g.mealType === MEAL_CHILD).length}</span>
+                      <span>{MEAL_EMOJI[MEAL_CHILD]} {newGuestsList.filter(g => g.mealType === MEAL_CHILD).length}</span>
                     </div>
                     <button
                       type="button"
@@ -1098,7 +1100,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                             👶 {newGuestsList.filter(g => g.isChild).length} niños
                           </span>
                           <span className="rsvp-stat-chip gold">
-                            🍽️ {newGuestsList.filter(g => g.mealType === MEAL_ADULT).length} menús / 🍔 {newGuestsList.filter(g => g.mealType === MEAL_CHILD).length} hamburguesas
+                            {MEAL_EMOJI[MEAL_ADULT]} {newGuestsList.filter(g => g.mealType === MEAL_ADULT).length} {MEAL_PLURAL_LABEL[MEAL_ADULT].toLowerCase()} / {MEAL_EMOJI[MEAL_CHILD]} {newGuestsList.filter(g => g.mealType === MEAL_CHILD).length} {MEAL_PLURAL_LABEL[MEAL_CHILD].toLowerCase()}
                           </span>
                         </div>
                       </div>
@@ -1167,20 +1169,20 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                         className={`guest-mini-btn ${g.mealType === MEAL_ADULT ? 'active' : ''}`}
                                         onClick={() => handleUpdateGuest(idx, { mealType: MEAL_ADULT })}
                                       >
-                                        🍽️ Menú
+                                        {MEAL_EMOJI[MEAL_ADULT]} {MEAL_LABEL[MEAL_ADULT]}
                                       </button>
                                       <button
                                         type="button"
                                         className={`guest-mini-btn ${g.mealType === MEAL_CHILD ? 'active' : ''}`}
                                         onClick={() => handleUpdateGuest(idx, { mealType: MEAL_CHILD })}
                                       >
-                                        🍔 Hamburguesa
+                                        {MEAL_EMOJI[MEAL_CHILD]} {MEAL_LABEL[MEAL_CHILD]}
                                       </button>
                                     </div>
                                     {mismatch && (
                                       <span
                                         className="guest-mismatch-badge"
-                                        title={g.isChild ? 'Niño consumirá menú de adulto' : 'Adulto consumirá hamburguesa'}
+                                        title={g.isChild ? 'Niño consumirá menú adulto' : 'Adulto consumirá menú niño'}
                                       >
                                         ⚠️ Especial
                                       </span>
@@ -1278,14 +1280,14 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                 className={`guest-mini-btn ${tempGuestMeal === MEAL_ADULT ? 'active' : ''}`}
                                 onClick={() => setTempGuestMeal(MEAL_ADULT)}
                               >
-                                🍽️ Menú
+                                {MEAL_EMOJI[MEAL_ADULT]} {MEAL_LABEL[MEAL_ADULT]}
                               </button>
                               <button
                                 type="button"
                                 className={`guest-mini-btn ${tempGuestMeal === MEAL_CHILD ? 'active' : ''}`}
                                 onClick={() => setTempGuestMeal(MEAL_CHILD)}
                               >
-                                🍔 Hamburguesa
+                                {MEAL_EMOJI[MEAL_CHILD]} {MEAL_LABEL[MEAL_CHILD]}
                               </button>
                             </div>
 
@@ -1766,7 +1768,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                         title={
                                           mismatch
                                             ? `${guest.isChild ? 'Niño' : 'Adulto'} con ${MEAL_SHORT_LABEL[mealType].toLowerCase()}. Click para alternar.`
-                                            : 'Click para alternar (Menú ⇄ Hamburguesa)'
+                                            : `Click para alternar (${MEAL_LABEL[MEAL_ADULT]} ⇄ ${MEAL_LABEL[MEAL_CHILD]})`
                                         }
                                       >
                                         {MEAL_EMOJI[mealType]} {MEAL_SHORT_LABEL[mealType]}
@@ -2116,9 +2118,9 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
               const targetMeal: MealType = activeKpiModal === 'child_meals' ? MEAL_CHILD : MEAL_ADULT;
               const isChildMeal = targetMeal === MEAL_CHILD;
 
-              modalTitle = isChildMeal ? 'Hamburguesas' : 'Menús';
+              modalTitle = isChildMeal ? MEAL_PLURAL_LABEL[MEAL_CHILD] : MEAL_PLURAL_LABEL[MEAL_ADULT];
               modalSubtitle = isChildMeal
-                ? `${totalChildMealsConfirmed} hamburguesas confirmadas de ${totalChildMeals} esperadas netas · ${adultsWithChildMealConfirmed} son adultos`
+                ? `${totalChildMealsConfirmed} menús niño confirmados de ${totalChildMeals} esperados netos · ${adultsWithChildMealConfirmed} son adultos`
                 : `${totalAdultMealsConfirmed} menús confirmados de ${totalAdultMeals} esperados netos · ${childrenWithAdultMealConfirmed} son niños`;
               modalIcon = <Utensils size={22} style={{ color: isChildMeal ? '#ea580c' : '#2563eb' }} />;
               modalColor = isChildMeal ? '#ea580c' : '#2563eb';

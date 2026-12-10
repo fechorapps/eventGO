@@ -11,6 +11,9 @@ import type { InvitationData } from '@/lib/invitation/types';
 import { navItems, visibleBlocks } from '@/lib/invitation/visibility';
 import { getTheme } from '@/lib/themes';
 import { templateStyle } from '@/lib/invitation/templates';
+import { invitationTitle } from '@/lib/invitation/title';
+import { resolveTexts } from '@/lib/invitation/texts';
+import { FAREWELLS } from '@/components/invitation/farewells';
 import { TEMPLATE_FONTS } from './template-fonts';
 import './templates/base.css';
 import './templates/cirio-de-dia.css';
@@ -71,14 +74,16 @@ export async function generateMetadata({ params, searchParams }: EventPageProps)
         ? `${siteOrigin}${heroImageUrl.startsWith('/') ? heroImageUrl : `/${heroImageUrl}`}`
         : `${siteOrigin}/file.svg`;
 
+  const pageTitle = invitationTitle(parseDesignDocument(event.design), event);
+
   return {
-    title: `${event.title} | ${event.celebrantName}`,
+    title: pageTitle,
     description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}. Acompáñanos en este día tan especial.`,
     alternates: {
       canonical: shareUrl,
     },
     openGraph: {
-      title: `${event.title} | ${event.celebrantName}`,
+      title: pageTitle,
       description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}.`,
       url: shareUrl,
       siteName: 'eventGO',
@@ -94,7 +99,7 @@ export async function generateMetadata({ params, searchParams }: EventPageProps)
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${event.title} | ${event.celebrantName}`,
+      title: pageTitle,
       description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}.`,
       images: [ogImageUrl],
     },
@@ -165,12 +170,14 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   });
   const photoLikesByUrl = Object.fromEntries(photoLikes.map((like) => [like.photoUrl, like._count._all]));
 
+  const design = parseDesignDocument(event.design);
   const data: InvitationData = {
     event,
     preloadedRsvp,
     photoLikesByUrl,
+    texts: resolveTexts(design),
   };
-  const design = parseDesignDocument(event.design);
+  const Farewell = FAREWELLS[design.template];
   const blocks = visibleBlocks(design, data);
   const tplStyle = templateStyle(design.template);
 
@@ -220,7 +227,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       <main className="container" style={{ position: 'relative', zIndex: 10 }}>
         <InvitationBlocks data={data} blocks={blocks} template={design.template} />
 
-        {/* FOOTER */}
+        {Farewell ? <Farewell data={data} /> : (
         <footer className="footer">
           <div style={{ color: 'var(--gold-medium)', marginBottom: '1rem' }}>
             <Heart size={20} fill="currentColor" style={{ display: 'inline' }} />
@@ -232,6 +239,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             {event.title} de {event.celebrantName} • {event.date.getFullYear()}
           </p>
         </footer>
+        )}
 
       </main>
     </div>

@@ -49,3 +49,24 @@ export function formatRsvpDeadline(date: Date): string {
     timeZone: EVENT_TIME_ZONE,
   });
 }
+
+/** "Sábado 23 de enero de 2027", en la zona horaria del evento. */
+export function formatLongDate(date: Date): string {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('es-MX', { timeZone: EVENT_TIME_ZONE, ...options }).format(date);
+  const weekday = part({ weekday: 'long' });
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${part({ day: 'numeric' })} de ${part({ month: 'long' })} de ${part({ year: 'numeric' })}`;
+}
+
+/** Separa "12:00 h" o "2:00 pm" en número y unidad para mostrar la hora en grande. */
+export function splitTime(time: string): { value: string; unit: string } {
+  const trimmed = time.trim();
+  const match = trimmed.match(/^(\d{1,2}:\d{2})\s*(.*)$/);
+  return match ? { value: match[1], unit: match[2].trim() } : { value: trimmed, unit: '' };
+}
+
+/** Las indicaciones entre paréntesis al final de una dirección se muestran aparte. */
+export function splitDirections(address: string): { address: string; directions: string | null } {
+  const match = address.trim().match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  return match ? { address: match[1], directions: match[2].trim() } : { address: address.trim(), directions: null };
+}

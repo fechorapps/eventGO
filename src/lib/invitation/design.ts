@@ -1,3 +1,5 @@
+import { TEXT_KEYS, TEXT_MAX, type InvitationTexts } from './texts';
+
 export const BLOCK_TYPES = [
   'hero',
   'photos',
@@ -29,6 +31,30 @@ export interface DesignDocument {
   schemaVersion: 1;
   template: TemplateId;
   blocks: BlockSetting[];
+  /** Título de la pestaña del navegador; si falta se arma con tipo y nombre. */
+  pageTitle?: string;
+  /** Textos que reescriben los de la plantilla; los ausentes usan el valor por omisión. */
+  texts?: Partial<InvitationTexts>;
+}
+
+export const PAGE_TITLE_MAX = 120;
+
+function parseTexts(value: unknown): Partial<InvitationTexts> | undefined {
+  if (!isRecord(value)) return undefined;
+  const texts: Partial<InvitationTexts> = {};
+  for (const key of TEXT_KEYS) {
+    const raw = value[key];
+    if (typeof raw !== 'string') continue;
+    const text = raw.trim().slice(0, TEXT_MAX);
+    if (text) texts[key] = text;
+  }
+  return Object.keys(texts).length > 0 ? texts : undefined;
+}
+
+function parsePageTitle(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const title = value.trim().slice(0, PAGE_TITLE_MAX);
+  return title || undefined;
 }
 
 export class InvalidDesignError extends Error {
@@ -95,15 +121,19 @@ export function parseDesignDocument(value: unknown): DesignDocument {
     }
   }
 
+  const pageTitle = parsePageTitle(value.pageTitle);
+  const texts = parseTexts(value.texts);
   return {
     schemaVersion: 1,
     template,
     blocks,
+    ...(pageTitle ? { pageTitle } : {}),
+    ...(texts ? { texts } : {}),
   };
 }
 
 export function isDefaultDesign(doc: DesignDocument): boolean {
-  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template) {
+  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template || doc.pageTitle || doc.texts) {
     return false;
   }
   if (doc.blocks.length !== DEFAULT_DESIGN.blocks.length) {

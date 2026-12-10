@@ -68,15 +68,14 @@ export async function POST(request: Request) {
         const slug = existingRsvp.slug || await ensureUniqueRsvpSlug(prisma.rsvp, familyName.trim());
 
         if (countMode) {
-          // Editar nombre, teléfono o notas no toca lo que la familia confirmó.
+          // En este modo el organizador solo edita nombre y teléfono: el
+          // mensaje es de la familia y el envío se marca desde la lista.
           await prisma.rsvp.update({
             where: { id: rsvpId },
             data: {
               familyName: familyName.trim(),
               slug,
-              invitationSent: invitationSent === true,
               contactPhone: contactPhone?.trim() || null,
-              comments: comments?.trim() || null,
             },
           });
           return NextResponse.json({ success: true, rsvpId });

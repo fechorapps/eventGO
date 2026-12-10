@@ -11,6 +11,7 @@ import type { InvitationData } from '@/lib/invitation/types';
 import { navItems, visibleBlocks } from '@/lib/invitation/visibility';
 import { getTheme } from '@/lib/themes';
 import { templateStyle } from '@/lib/invitation/templates';
+import { invitationTitle } from '@/lib/invitation/title';
 import { TEMPLATE_FONTS } from './template-fonts';
 import './templates/base.css';
 import './templates/cirio-de-dia.css';
@@ -71,14 +72,16 @@ export async function generateMetadata({ params, searchParams }: EventPageProps)
         ? `${siteOrigin}${heroImageUrl.startsWith('/') ? heroImageUrl : `/${heroImageUrl}`}`
         : `${siteOrigin}/file.svg`;
 
+  const pageTitle = invitationTitle(parseDesignDocument(event.design), event);
+
   return {
-    title: `${event.title} | ${event.celebrantName}`,
+    title: pageTitle,
     description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}. Acompáñanos en este día tan especial.`,
     alternates: {
       canonical: shareUrl,
     },
     openGraph: {
-      title: `${event.title} | ${event.celebrantName}`,
+      title: pageTitle,
       description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}.`,
       url: shareUrl,
       siteName: 'eventGO',
@@ -94,7 +97,7 @@ export async function generateMetadata({ params, searchParams }: EventPageProps)
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${event.title} | ${event.celebrantName}`,
+      title: pageTitle,
       description: `Estás cordialmente invitado a: ${event.title} de ${event.celebrantName}.`,
       images: [ogImageUrl],
     },

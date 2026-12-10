@@ -9,6 +9,7 @@ import {
   type BlockType,
   type DesignDocument,
   type TemplateId,
+  PAGE_TITLE_MAX,
 } from '@/lib/invitation/design';
 
 const BLOCK_LABELS: Record<BlockType, string> = {
@@ -51,6 +52,24 @@ export default function DesignEditor({
             Este diseño usa sus propios colores; el tema de color no aplica.
           </p>
         )}
+      </div>
+
+      <div style={{ marginBottom: '0.6rem' }}>
+        <label htmlFor="design-page-title" style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.35rem' }}>
+          Título de la pestaña
+        </label>
+        <input
+          id="design-page-title"
+          type="text"
+          maxLength={PAGE_TITLE_MAX}
+          value={value.pageTitle ?? ''}
+          placeholder="Si lo dejas vacío: tipo de evento | nombre del festejado"
+          onChange={(e) => onChange({ ...value, pageTitle: e.target.value || undefined })}
+          style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a' }}
+        />
+        <p style={{ marginTop: '0.4rem', fontSize: '0.8rem', color: '#64748b' }}>
+          También es el título que se ve al compartir el enlace por WhatsApp.
+        </p>
       </div>
 
       {value.blocks.map((block, idx) => {

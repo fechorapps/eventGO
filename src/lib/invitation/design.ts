@@ -29,6 +29,16 @@ export interface DesignDocument {
   schemaVersion: 1;
   template: TemplateId;
   blocks: BlockSetting[];
+  /** Título de la pestaña del navegador; si falta se arma con tipo y nombre. */
+  pageTitle?: string;
+}
+
+export const PAGE_TITLE_MAX = 120;
+
+function parsePageTitle(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const title = value.trim().slice(0, PAGE_TITLE_MAX);
+  return title || undefined;
 }
 
 export class InvalidDesignError extends Error {
@@ -95,15 +105,17 @@ export function parseDesignDocument(value: unknown): DesignDocument {
     }
   }
 
+  const pageTitle = parsePageTitle(value.pageTitle);
   return {
     schemaVersion: 1,
     template,
     blocks,
+    ...(pageTitle ? { pageTitle } : {}),
   };
 }
 
 export function isDefaultDesign(doc: DesignDocument): boolean {
-  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template) {
+  if (doc.schemaVersion !== 1 || doc.template !== DEFAULT_DESIGN.template || doc.pageTitle) {
     return false;
   }
   if (doc.blocks.length !== DEFAULT_DESIGN.blocks.length) {

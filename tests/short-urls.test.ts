@@ -14,16 +14,16 @@ function matches(source: string, path: string) {
   return new RegExp(`^${pattern}$`).test(path);
 }
 
-test('/regina se reescribe a la invitación /e/regina', async () => {
+test('/mi-evento se reescribe a la invitación /e/mi-evento', async () => {
   const [rule] = await fallbackRules();
   assert.equal(rule.destination, '/e/:slug');
-  assert.ok(matches(rule.source, '/regina'));
-  assert.ok(matches(rule.source, '/primera-comunion-regina'));
+  assert.ok(matches(rule.source, '/mi-evento'));
+  assert.ok(matches(rule.source, '/primera-comunion-ana'));
 });
 
 test('no captura archivos ni rutas con más segmentos', async () => {
   const [rule] = await fallbackRules();
-  for (const path of ['/robots.txt', '/favicon.ico', '/admin/eventos', '/e/regina', '/']) {
+  for (const path of ['/robots.txt', '/favicon.ico', '/admin/eventos', '/e/mi-evento', '/']) {
     assert.ok(!matches(rule.source, path), path);
   }
 });

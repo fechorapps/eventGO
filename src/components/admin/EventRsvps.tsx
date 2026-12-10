@@ -26,6 +26,7 @@ import {
   MessageSquare,
   Check,
   Mail,
+  FileText,
 } from 'lucide-react';
 import Pagination from '@/components/Pagination';
 import { paginateData } from '@/types/pagination';
@@ -1514,6 +1515,15 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                   <Download size={14} />
                   Exportar
                 </button>
+                <Link
+                  href={`/admin/eventos/${eventId}/lista`}
+                  className="btn-outline"
+                  style={{ height: '36px', padding: '0 0.85rem', fontSize: '0.8rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  title="Lista de invitados lista para imprimir o guardar en PDF"
+                >
+                  <FileText size={14} />
+                  Descargar PDF
+                </Link>
               </div>
             </div>
 

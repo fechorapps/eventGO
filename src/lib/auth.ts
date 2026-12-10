@@ -2,17 +2,25 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { can, type AdminAction } from '@/lib/admin/policy';
-import { passwordTag, readSession, signSession, type AdminSession } from '@/lib/admin/session';
+import crypto from 'node:crypto';
+import { assertRealSecret, passwordTag, readSession, signSession, type AdminSession } from '@/lib/admin/session';
 
 export const SESSION_COOKIE = 'admin_token';
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export function sessionSecret(): string {
-  return process.env.JWT_SECRET || 'supersecretjwtkeyforbautizo2026';
+  return assertRealSecret('JWT_SECRET', process.env.JWT_SECRET, isProduction, 'supersecretjwtkeyforbautizo2026');
 }
 
 export function ownerPassword(): string {
-  return process.env.ADMIN_PASSWORD || 'bautizo2026';
+  return assertRealSecret('ADMIN_PASSWORD', process.env.ADMIN_PASSWORD, isProduction, 'bautizo2026');
+}
+
+/** Huella de la contraseña del dueño (nunca la contraseña misma). */
+export function ownerTag(): string {
+  return passwordTag(crypto.createHmac('sha256', sessionSecret()).update(ownerPassword()).digest('hex'));
 }
 
 /**
@@ -23,7 +31,8 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   try {
     const cookieStore = await cookies();
     const session = readSession(cookieStore.get(SESSION_COOKIE)?.value, sessionSecret(), Date.now());
-    if (!session || session.role === 'owner') return session;
+    if (!session) return null;
+    if (session.role === 'owner') return session.tag === ownerTag() ? session : null;
 
     const event = await prisma.event.findUnique({
       where: { id: session.eventId },
@@ -42,7 +51,7 @@ export async function verifyAdmin(): Promise<boolean> {
   return (await getAdminSession()) !== null;
 }
 
-type SessionClaims = { role: 'owner' } | { role: 'event'; eventId: number; tag: string };
+type SessionClaims = { role: 'owner'; tag: string } | { role: 'event'; eventId: number; tag: string };
 
 export function issueSession(response: NextResponse, session: SessionClaims): NextResponse {
   const full: AdminSession = { ...session, exp: Date.now() + SESSION_TTL_MS };

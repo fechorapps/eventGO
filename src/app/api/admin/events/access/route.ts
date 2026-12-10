@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { ownerPassword, requireAdmin } from '@/lib/auth';
-import { hashEventPassword, safeEqual, verifyEventPassword } from '@/lib/admin/session';
-
-export const EVENT_PASSWORD_MIN = 10;
+import { EVENT_PASSWORD_MIN, hashEventPassword, safeEqual, verifyEventPassword } from '@/lib/admin/session';
 
 // Crea o cambia la contraseña con la que la familia entra solo a su evento.
 // Cambiarla cierra las sesiones abiertas con la anterior.

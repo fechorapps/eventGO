@@ -5,12 +5,15 @@ import { promisify } from 'node:util';
 // cuándo vale. Reemplaza al hash fijo de la contraseña, que no caducaba ni
 // distinguía entre el dueño y la familia de un evento.
 export type AdminSession =
-  | { role: 'owner'; exp: number }
+  // `tag` también en el dueño: si cambia ADMIN_PASSWORD, sus sesiones se cierran.
+  | { role: 'owner'; tag: string; exp: number }
   // `tag` es la huella de la contraseña del evento con la que se entró: si
   // el dueño la cambia o la quita, la sesión deja de coincidir y se cierra.
   | { role: 'event'; eventId: number; tag: string; exp: number };
 
 const VERSION = 'v1';
+
+export const EVENT_PASSWORD_MIN = 10;
 
 function sign(payload: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(`${VERSION}.${payload}`).digest('base64url');
@@ -25,7 +28,7 @@ function isSession(value: unknown): value is AdminSession {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
   if (typeof v.exp !== 'number') return false;
-  if (v.role === 'owner') return true;
+  if (v.role === 'owner') return typeof v.tag === 'string';
   return v.role === 'event' && Number.isInteger(v.eventId) && typeof v.tag === 'string';
 }
 
@@ -64,6 +67,20 @@ export async function verifyEventPassword(password: string, stored: string): Pro
 
 export function passwordTag(stored: string): string {
   return crypto.createHash('sha256').update(stored).digest('base64url').slice(0, 16);
+}
+
+const PLACEHOLDERS = ['supersecretjwtkeyforbautizo2026', 'bautizo2026'];
+
+/**
+ * En producción, un secreto vacío o de relleno permitiría firmar sesiones de
+ * dueño sin conocer ninguna contraseña: mejor fallar que aceptarlo.
+ */
+export function assertRealSecret(name: string, value: string | undefined, production: boolean, devFallback = ''): string {
+  if (!production) return value || devFallback;
+  if (!value || value.startsWith('change_me') || PLACEHOLDERS.includes(value)) {
+    throw new Error(`${name} no está configurado en producción`);
+  }
+  return value;
 }
 
 export function safeEqual(a: string, b: string): boolean {

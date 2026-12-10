@@ -53,7 +53,7 @@ export default function LocationsCirio({ data }: { data: BlockProps['data'] }) {
           time,
           address: event.churchAddress,
           mapsUrl: event.churchMapsUrl,
-          buttonLabel: 'Abrir el lugar en Google Maps',
+          buttonLabel: 'Ubicación',
           note: event.hallTime ? `Recepción a las ${event.hallTime}.` : 'Te sugerimos llegar 15 minutos antes.',
         }}
       />
@@ -72,7 +72,7 @@ export default function LocationsCirio({ data }: { data: BlockProps['data'] }) {
             time: event.churchTime,
             address: event.churchAddress,
             mapsUrl: event.churchMapsUrl,
-            buttonLabel: 'Abrir la misa en Google Maps',
+            buttonLabel: 'Ubicación',
             note: 'Te sugerimos llegar 15 minutos antes.',
           }}
         />
@@ -87,7 +87,7 @@ export default function LocationsCirio({ data }: { data: BlockProps['data'] }) {
             time: event.hallTime,
             address: event.hallAddress,
             mapsUrl: event.hallMapsUrl,
-            buttonLabel: 'Abrir la recepción en Google Maps',
+            buttonLabel: 'Ubicación',
             note: '¡A celebrar juntos!',
           }}
         />

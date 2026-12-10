@@ -74,8 +74,8 @@ test('cirio-de-dia: misa y recepción son secciones aparte con la hora en grande
   assert.match(html, /id="reception"[\s\S]*Recepción[\s\S]*2:00<span[^>]*>pm<\/span>/);
   assert.match(html, /Sábado 23 de enero de 2027/);
   assert.match(html, /Cómo llegar:<\/b> junto al puente/);
-  assert.match(html, /Abrir la misa en Google Maps/);
-  assert.match(html, /Abrir la recepción en Google Maps/);
+  assert.equal(html.match(/>Ubicación<\/a>/g)?.length, 2);
+  assert.doesNotMatch(html, /en Google Maps/);
   assert.doesNotMatch(html, /Detalles del Evento/);
 });
 

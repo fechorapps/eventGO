@@ -342,6 +342,18 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
     }
   };
 
+  // Al abrir WhatsApp para mandar el enlace, la invitación cuenta como
+  // enviada. No bloquea el enlace: si falla, se puede marcar a mano.
+  const markInvitationSent = (rsvp: RSVP) => {
+    if (rsvp.invitationSent) return;
+    setRsvps((current) => current.map((item) => (item.id === rsvp.id ? { ...item, invitationSent: true } : item)));
+    void fetch('/api/admin/rsvps', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: rsvp.id, invitationSent: true }),
+    }).catch((error) => console.error('No se pudo marcar la invitación como enviada:', error));
+  };
+
   const handleToggleGuestConfirmed = async (rsvpId: number, guestId: number, currentConfirmed: boolean | null) => {
     let nextConfirmed: boolean | null = null;
     if (currentConfirmed === null) {
@@ -1863,6 +1875,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="btn-icon-action wa"
+                                    onClick={() => markInvitationSent(rsvp)}
                                     title="Enviar invitación por WhatsApp"
                                   >
                                     <Send size={14} />
@@ -1995,6 +2008,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-icon-action wa"
+                          onClick={() => markInvitationSent(rsvp)}
                           title="Enviar invitación por WhatsApp"
                         >
                           <Send size={14} />

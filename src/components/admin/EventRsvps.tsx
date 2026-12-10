@@ -1085,7 +1085,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         </div>
 </>)}
 
-                        {/* Estado de Invitación */}
+                        {!isCount && (<>
+{/* Estado de Invitación */}
                         <div>
                           <label className="rsvp-modern-label">
                             Estatus de Invitación
@@ -1111,6 +1112,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                             </div>
                           </button>
                         </div>
+</>)}
                       </div>
                     </div>
 
@@ -1336,7 +1338,8 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                     </div>
 </>)}
 
-                    {/* SECTION 3: NOTAS Y OBSERVACIONES */}
+                    {!isCount && (<>
+{/* SECTION 3: NOTAS Y OBSERVACIONES */}
                     <div className="rsvp-modal-section">
                       <div className="rsvp-modal-section-title">
                         <Info size={16} />
@@ -1353,6 +1356,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
                         />
                       </div>
                     </div>
+</>)}
                   </div>
 
                   {/* 3. Sticky Footer */}

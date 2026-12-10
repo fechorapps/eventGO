@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { BlockType, TemplateId } from '@/lib/invitation/design';
 import type { BlockProps } from '@/lib/invitation/types';
+import DressCodeCirio from './cirio/DressCodeCirio';
 import FamilyCirio from './cirio/FamilyCirio';
 import GiftsCirio from './cirio/GiftsCirio';
 import LocationsCirio from './cirio/LocationsCirio';
@@ -12,6 +13,7 @@ export const TEMPLATE_BLOCKS: Partial<Record<TemplateId, Partial<Record<BlockTyp
     family: FamilyCirio,
     locations: LocationsCirio,
     gifts: GiftsCirio,
+    dressCode: DressCodeCirio,
     rsvp: RsvpCirio,
   },
 };

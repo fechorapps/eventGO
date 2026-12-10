@@ -5,6 +5,7 @@ export const BLOCK_TYPES = [
   'photos',
   'locations',
   'itinerary',
+  'dressCode',
   'family',
   'gifts',
   'rsvp',
@@ -128,9 +129,16 @@ export function parseDesignDocument(value: unknown): DesignDocument {
 
   // Un módulo nuevo o ausente en un diseño guardado se añade al final apagado.
   for (const type of BLOCK_TYPES) {
-    if (!seen.has(type)) {
+    if (!seen.has(type) && type !== 'dressCode') {
       blocks.push({ type, enabled: false });
     }
+  }
+  // La vestimenta antes iba dentro del itinerario: un diseño guardado sin su
+  // módulo lo recibe justo después del itinerario y prendido igual que él,
+  // para que la invitación siga mostrando lo mismo.
+  if (!seen.has('dressCode')) {
+    const at = blocks.findIndex((block) => block.type === 'itinerary');
+    blocks.splice(at + 1, 0, { type: 'dressCode', enabled: blocks[at].enabled });
   }
 
   const pageTitle = parsePageTitle(value.pageTitle);

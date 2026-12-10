@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, AlertTriangle } from 'lucide-react';
 import { TEMPLATES } from '@/lib/invitation/templates';
+import { DEFAULT_TEXTS, TEMPLATES_WITH_TEXTS, TEXT_KEYS, TEXT_LABELS, TEXT_MAX } from '@/lib/invitation/texts';
 import {
   TEMPLATE_IDS,
   moveBlock,
@@ -71,6 +72,34 @@ export default function DesignEditor({
           También es el título que se ve al compartir el enlace por WhatsApp.
         </p>
       </div>
+
+      {TEMPLATES_WITH_TEXTS.has(value.template) && (
+        <fieldset style={{ border: 0, padding: 0, margin: '0 0 0.6rem' }}>
+          <legend style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.35rem' }}>
+            Textos de la invitación
+          </legend>
+          {TEXT_KEYS.map((key) => (
+            <div key={key} style={{ marginBottom: '0.6rem' }}>
+              <label htmlFor={`design-text-${key}`} style={{ display: 'block', fontSize: '0.85rem', color: '#334155', marginBottom: '0.25rem' }}>
+                {TEXT_LABELS[key]}
+              </label>
+              <textarea
+                id={`design-text-${key}`}
+                rows={2}
+                maxLength={TEXT_MAX}
+                value={value.texts?.[key] ?? ''}
+                placeholder={DEFAULT_TEXTS[key]}
+                onChange={(e) => {
+                  const texts = { ...value.texts, [key]: e.target.value || undefined };
+                  onChange({ ...value, texts });
+                }}
+                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '10px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a', resize: 'vertical' }}
+              />
+            </div>
+          ))}
+          <p style={{ fontSize: '0.8rem', color: '#64748b' }}>Si dejas un texto vacío se usa el que aparece en gris.</p>
+        </fieldset>
+      )}
 
       {value.blocks.map((block, idx) => {
         const label = BLOCK_LABELS[block.type];

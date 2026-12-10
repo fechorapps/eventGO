@@ -3,6 +3,7 @@ import type { BlockType, TemplateId } from '@/lib/invitation/design';
 import type { BlockProps, InvitationData } from '@/lib/invitation/types';
 import HeroBlock from './blocks/HeroBlock';
 import { HEROES } from './heroes';
+import { TEMPLATE_BLOCKS } from './template-blocks';
 import PhotosBlock from './blocks/PhotosBlock';
 import LocationsBlock from './blocks/LocationsBlock';
 import ItineraryBlock from './blocks/ItineraryBlock';
@@ -32,7 +33,8 @@ export default function InvitationBlocks({
   return (
     <>
       {blocks.map((type) => {
-        const Component = type === 'hero' ? HEROES[template] : BLOCK_COMPONENTS[type];
+        const Component =
+          type === 'hero' ? HEROES[template] : TEMPLATE_BLOCKS[template]?.[type] ?? BLOCK_COMPONENTS[type];
         return <Component key={type} data={data} />;
       })}
     </>

@@ -5,7 +5,7 @@ import nextConfig from '../next.config';
 async function fallbackRules() {
   const rewrites = await nextConfig.rewrites!();
   assert.ok(!Array.isArray(rewrites), 'las reglas deben ir en la fase fallback');
-  return rewrites.fallback;
+  return rewrites.fallback ?? [];
 }
 
 // Next convierte `:slug([a-z0-9-]+)` en una expresión regular; la probamos igual.

@@ -1,5 +1,5 @@
 import type { BlockProps } from '@/lib/invitation/types';
-import { formatEventDate } from '@/lib/invitation/format';
+import { formatLongDate } from '@/lib/invitation/format';
 import { HeroDetails, HeroShell, Ornament, Portrait, heroPhoto } from './shared';
 
 export default function CirioHero({ data }: BlockProps) {
@@ -16,7 +16,7 @@ export default function CirioHero({ data }: BlockProps) {
           <div>
             <h1 className="hero-name">{event.celebrantName}</h1>
             <p className="tpl-kicker">{event.subtitle || event.title}</p>
-            <p>{formatEventDate(event.date)}</p>
+            <p>{formatLongDate(event.date)}</p>
           </div>
           <Ornament className="tpl-candle" src="/templates/cirio-de-dia/cirio.webp" />
         </div>

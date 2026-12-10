@@ -1,10 +1,7 @@
 import { Gift } from 'lucide-react';
 import CopyButton from '@/components/invitation/CopyButton';
+import { formatClabe, registryUrl } from '@/lib/invitation/gifts';
 import type { BlockProps } from '@/lib/invitation/types';
-
-function formatClabe(value: string) {
-  return (value.replace(/\D/g, '').match(/.{1,3}/g) || []).join(' ');
-}
 
 function getStoreColors(name: string) {
   switch (name) {
@@ -83,13 +80,7 @@ export default function GiftsBlock({ data }: BlockProps) {
             {event.giftRegistries.map((reg, idx) => {
               const colors = getStoreColors(reg.storeName);
 
-              // Construct destination URL: fallback to Liverpool list format if only number is provided
-              let destinationUrl = reg.url || '';
-              if (!destinationUrl && reg.storeName === 'Liverpool' && reg.registryNumber) {
-                destinationUrl = `https://mesaderegalos.liverpool.com.mx/milistaderegalos/${reg.registryNumber}`;
-              } else if (!destinationUrl && reg.storeName === 'Amazon México' && reg.registryNumber) {
-                destinationUrl = `https://www.amazon.com.mx/s?k=${reg.registryNumber}`; // Amazon search fallback
-              }
+              const destinationUrl = registryUrl(reg);
 
               return (
                 <div

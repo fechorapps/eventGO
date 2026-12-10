@@ -29,6 +29,8 @@ interface SelectedRsvp {
   invitedBy?: string | null;
   contactPhone?: string | null;
   comments?: string | null;
+  /** Solo en la confirmación por cantidad. */
+  attending?: boolean | null;
   guests: RsvpGuest[];
 }
 

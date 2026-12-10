@@ -3,6 +3,11 @@ import { prisma } from '@/lib/db';
 import { ensureUniqueRsvpSlug } from '@/lib/rsvp-slug';
 import { normalizeMealType } from '@/lib/meal';
 import { requireAdmin } from '@/lib/auth';
+import { parseDesignDocument, rsvpModeOf } from '@/lib/invitation/design';
+
+// En la confirmación por cantidad la familia se da de alta sin integrantes y
+// los integrantes los genera /api/rsvp/count cuando la familia responde.
+const isCountMode = (design: unknown) => rsvpModeOf(parseDesignDocument(design)) === 'count';
 
 interface RsvpGuestPayload {
   name: string;
@@ -34,16 +39,19 @@ export async function POST(request: Request) {
 
     // Check if we are updating an existing RSVP (pre-registered or previously registered)
     if (rsvpId) {
-      if (!familyName || !guests || !Array.isArray(guests) || guests.length === 0) {
+      const existingRsvp = await prisma.rsvp.findUnique({
+        where: { id: rsvpId },
+        include: { event: { select: { design: true } } },
+      });
+      const countMode = existingRsvp ? isCountMode(existingRsvp.event.design) : false;
+      const guestsMissing = !guests || !Array.isArray(guests) || guests.length === 0;
+
+      if (!familyName || (!countMode && guestsMissing)) {
         return NextResponse.json(
           { error: 'El nombre de la familia y la lista de invitados son requeridos para actualizar.' },
           { status: 400 }
         );
       }
-
-      const existingRsvp = await prisma.rsvp.findUnique({
-        where: { id: rsvpId },
-      });
 
       if (existingRsvp) {
         // Anyone can guess a sequential rsvpId — only the family holding
@@ -58,6 +66,22 @@ export async function POST(request: Request) {
         }
 
         const slug = existingRsvp.slug || await ensureUniqueRsvpSlug(prisma.rsvp, familyName.trim());
+
+        if (countMode) {
+          // Editar nombre, teléfono o notas no toca lo que la familia confirmó.
+          await prisma.rsvp.update({
+            where: { id: rsvpId },
+            data: {
+              familyName: familyName.trim(),
+              slug,
+              invitationSent: invitationSent === true,
+              contactPhone: contactPhone?.trim() || null,
+              comments: comments?.trim() || null,
+            },
+          });
+          return NextResponse.json({ success: true, rsvpId });
+        }
+
         await prisma.$transaction([
           // 1. Delete existing guests for this RSVP to avoid duplicates
           prisma.guest.deleteMany({
@@ -77,7 +101,7 @@ export async function POST(request: Request) {
           }),
           // 3. Re-create the guests list with final confirmation statuses
           prisma.guest.createMany({
-            data: guests.map((guest) => ({
+            data: (guests ?? []).map((guest) => ({
               rsvpId,
               name: guest.name,
               isChild: guest.isChild || false,
@@ -93,7 +117,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'La confirmación a actualizar no existe.' }, { status: 404 });
     }
 
-    if ((!eventId && !slug) || !familyName || !guests || !Array.isArray(guests) || guests.length === 0) {
+    if ((!eventId && !slug) || !familyName) {
       return NextResponse.json(
         { error: 'El ID de evento, nombre de la familia y lista de invitados son requeridos.' },
         { status: 400 }
@@ -123,6 +147,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Evento no encontrado en el sistema.' }, { status: 404 });
     }
 
+    const countMode = isCountMode(eventExists.design);
+    if (!countMode && (!guests || !Array.isArray(guests) || guests.length === 0)) {
+      return NextResponse.json(
+        { error: 'El ID de evento, nombre de la familia y lista de invitados son requeridos.' },
+        { status: 400 }
+      );
+    }
+
 
     // Create a new RSVP entry if no rsvpId is provided
     const randomCode = Math.floor(1000 + Math.random() * 9000).toString(); // Generate random 4-digit verification code
@@ -132,13 +164,14 @@ export async function POST(request: Request) {
         eventId: targetEventId,
         slug: newSlug,
         familyName: familyName.trim(),
-        invitedBy: invitedBy?.trim() || null,
+        invitedBy: countMode ? null : invitedBy?.trim() || null,
         invitationSent: invitationSent === true,
         contactPhone: contactPhone?.trim() || null,
         comments: comments?.trim() || null,
         verificationCode: randomCode,
         guests: {
-          create: guests.map((guest) => ({
+          // En la confirmación por cantidad la familia nace sin integrantes.
+          create: (countMode ? [] : guests ?? []).map((guest) => ({
             name: guest.name,
             isChild: guest.isChild || false,
             mealType: normalizeMealType(guest.mealType, guest.isChild || false),

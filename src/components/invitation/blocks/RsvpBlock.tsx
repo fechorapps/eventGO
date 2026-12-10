@@ -1,9 +1,10 @@
 import RsvpForm from '@/components/RsvpForm';
+import RsvpCountForm from '@/components/RsvpCountForm';
 import { formatRsvpDeadline } from '@/lib/invitation/format';
 import type { BlockProps } from '@/lib/invitation/types';
 
 export default function RsvpBlock({ data }: BlockProps) {
-  const { event, preloadedRsvp } = data;
+  const { event, preloadedRsvp, rsvpMode } = data;
 
   return (
     <section className="section-card reveal" id="rsvp">
@@ -23,7 +24,11 @@ export default function RsvpBlock({ data }: BlockProps) {
           </p>
         )}
 
-        <RsvpForm eventId={event.id} slug={event.slug} rsvpPhone={event.rsvpPhone} preloadedRsvp={preloadedRsvp} />
+        {rsvpMode === 'count' ? (
+          <RsvpCountForm rsvp={preloadedRsvp} rsvpPhone={event.rsvpPhone} celebrantName={event.celebrantName} />
+        ) : (
+          <RsvpForm eventId={event.id} slug={event.slug} rsvpPhone={event.rsvpPhone} preloadedRsvp={preloadedRsvp} />
+        )}
       </div>
     </section>
   );

@@ -16,6 +16,8 @@ export interface RSVP {
   invitationSent: boolean;
   contactPhone: string;
   comments: string;
+  /** Confirmación por cantidad: null = sin respuesta, true = asisten, false = no van. */
+  attending?: boolean | null;
   createdAt: string;
   guests: Guest[];
 }

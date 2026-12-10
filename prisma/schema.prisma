@@ -139,6 +139,9 @@ model Rsvp {
   contactPhone     String?  @map("contact_phone")
   comments         String?
   verificationCode String?  @map("verification_code")
+  // Respuesta de la familia en la confirmación por cantidad: null = aún no
+  // responde, true = asisten, false = no podrán ir.
+  attending        Boolean?
   // Acomodo de mesas: lado de la familia ('MAMA' | 'PAPA') y mesa asignada.
   side             String?
   tableId          Int?     @map("table_id")

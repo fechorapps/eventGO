@@ -73,6 +73,31 @@ export default function DesignEditor({
         </p>
       </div>
 
+      <fieldset style={{ border: 0, padding: 0, margin: '0 0 0.9rem' }}>
+        <legend style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.35rem' }}>
+          Cómo confirman las familias
+        </legend>
+        {([
+          ['names', 'Por nombre', 'Das de alta a cada integrante y la familia marca quién va.'],
+          ['count', 'Por cantidad', 'Das de alta solo la familia y su teléfono; ella indica cuántos adultos y niños van.'],
+        ] as const).map(([mode, label, hint]) => (
+          <label key={mode} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start', padding: '0.35rem 0', cursor: 'pointer' }}>
+            <input
+              type="radio"
+              name="design-rsvp-mode"
+              value={mode}
+              checked={(value.rsvpMode ?? 'names') === mode}
+              onChange={() => onChange({ ...value, rsvpMode: mode === 'count' ? 'count' : undefined })}
+              style={{ marginTop: '0.25rem' }}
+            />
+            <span>
+              <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#0f172a' }}>{label}</span>
+              <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>{hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
       {TEMPLATES_WITH_TEXTS.has(value.template) && (
         <fieldset style={{ border: 0, padding: 0, margin: '0 0 0.6rem' }}>
           <legend style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0f172a', marginBottom: '0.35rem' }}>

@@ -35,7 +35,8 @@ export async function POST(request: Request) {
       prisma.guest.createMany({ data: guestsFromCounts(reply.adults, reply.children).map((g) => ({ ...g, rsvpId: rsvp.id })) }),
       prisma.rsvp.update({
         where: { id: rsvp.id },
-        data: { attending: reply.attending, comments: reply.comments || null, tableId: null },
+        // Si la familia respondió desde su enlace, la invitación le llegó.
+        data: { attending: reply.attending, comments: reply.comments || null, tableId: null, invitationSent: true },
       }),
     ]);
 

@@ -25,6 +25,10 @@ model Event {
   theme String @default("bautizo-olivos-serenos")
   design Json?
 
+  // Contraseña con la que la familia entra al panel solo para este evento
+  // (scrypt, nunca en claro). null = sin acceso para la familia.
+  adminPasswordHash String? @map("admin_password_hash")
+
   // Parents & Godparents
   parents    String? // Format: "Sofia Mendoza, Alejandro Ruiz"
   godparents String? // Format: "Maria Ruiz, Carlos Mendoza"

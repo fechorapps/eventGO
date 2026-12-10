@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import EventForm from '@/components/admin/EventForm';
+import { keepFamilyInItsEvent } from '@/lib/admin/pages';
 
 export default async function EditEventPage({ params }: { params: Promise<{ eventId: string }> }) {
   const resolvedParams = await params;
@@ -14,5 +15,6 @@ export default async function EditEventPage({ params }: { params: Promise<{ even
     );
   }
 
+  await keepFamilyInItsEvent(eventId);
   return <EventForm mode="edit" eventId={eventId} />;
 }

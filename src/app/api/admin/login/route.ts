@@ -1,28 +1,32 @@
 import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { issueSession, ownerPassword } from '@/lib/auth';
+import { passwordTag, safeEqual, verifyEventPassword } from '@/lib/admin/session';
 
 export async function POST(request: Request) {
   try {
     const { password } = await request.json();
-    const correctPassword = process.env.ADMIN_PASSWORD || 'bautizo2026';
+    if (typeof password !== 'string' || password.length === 0 || password.length > 200) {
+      return NextResponse.json({ error: 'Contraseña incorrecta' }, { status: 401 });
+    }
 
-    if (password === correctPassword) {
-      const crypto = await import('crypto');
-      const hash = crypto
-        .createHmac('sha256', process.env.JWT_SECRET || 'supersecretjwtkeyforbautizo2026')
-        .update(correctPassword)
-        .digest('hex');
+    if (safeEqual(password, ownerPassword())) {
+      return issueSession(NextResponse.json({ success: true, role: 'owner' }), { role: 'owner' });
+    }
 
-      const response = NextResponse.json({ success: true, token: hash });
-      
-      response.cookies.set('admin_token', hash, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 60 * 60 * 24, // 1 day
-        path: '/',
-      });
-
-      return response;
+    // Contraseña de la familia: se compara contra cada evento que tenga una.
+    const events = await prisma.event.findMany({
+      where: { adminPasswordHash: { not: null } },
+      select: { id: true, adminPasswordHash: true },
+    });
+    for (const event of events) {
+      if (event.adminPasswordHash && (await verifyEventPassword(password, event.adminPasswordHash))) {
+        return issueSession(NextResponse.json({ success: true, role: 'event', eventId: event.id }), {
+          role: 'event',
+          eventId: event.id,
+          tag: passwordTag(event.adminPasswordHash),
+        });
+      }
     }
 
     return NextResponse.json({ error: 'Contraseña incorrecta' }, { status: 401 });

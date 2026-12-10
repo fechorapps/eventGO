@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { verifyAdmin } from '@/lib/auth';
+import { getAdminSession, requireAdmin } from '@/lib/auth';
+import { scopeEventUpdate } from '@/lib/admin/policy';
 import { designFromRequest, InvalidDesignError } from '@/lib/invitation/design';
 
 export async function GET(request: Request) {
@@ -32,13 +33,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ event });
     }
 
-    // Verify admin session for other operations
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
     if (id) {
+      const guard = await requireAdmin('event:read', parseInt(id, 10));
+      if (guard.denied) return guard.denied;
       const event = await prisma.event.findUnique({
         where: { id: parseInt(id, 10) },
         include: {
@@ -59,7 +56,14 @@ export async function GET(request: Request) {
       return NextResponse.json({ event });
     }
 
+    // Sin id: el dueño ve todos los eventos; la familia, solo el suyo.
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    }
+
     const events = await prisma.event.findMany({
+      where: session.role === 'owner' ? {} : { id: session.eventId },
       include: {
         itinerary: {
           orderBy: { id: 'asc' },
@@ -73,7 +77,13 @@ export async function GET(request: Request) {
       },
       orderBy: { date: 'asc' },
     });
-    return NextResponse.json({ events });
+    if (session.role !== 'owner') return NextResponse.json({ events });
+
+    // Al dueño le decimos qué eventos tienen acceso para la familia (nunca el hash).
+    const withAccess = new Set(
+      (await prisma.event.findMany({ where: { adminPasswordHash: { not: null } }, select: { id: true } })).map((e) => e.id),
+    );
+    return NextResponse.json({ events: events.map((e) => ({ ...e, familyAccess: withAccess.has(e.id) })) });
   } catch (error) {
     console.error('Error fetching events:', error);
     return NextResponse.json({ error: 'Error al obtener eventos' }, { status: 500 });
@@ -82,10 +92,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('events:create');
+    if (guard.denied) return guard.denied;
 
     const body = await request.json();
     const {
@@ -216,12 +224,19 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const rawBody = await request.json();
+    const guard = await requireAdmin('event:update', parseInt(rawBody?.id, 10));
+    if (guard.denied) return guard.denied;
 
-    const body = await request.json();
+    const current = await prisma.event.findUnique({
+      where: { id: parseInt(rawBody.id, 10) },
+      select: { slug: true },
+    });
+    if (!current) {
+      return NextResponse.json({ error: 'Evento no encontrado' }, { status: 404 });
+    }
+    // La familia no cambia slug, tema ni diseño aunque los mande.
+    const body = scopeEventUpdate(guard.session, rawBody, current);
     const {
       id,
       slug,
@@ -374,10 +389,8 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('events:delete');
+    if (guard.denied) return guard.denied;
 
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { writeFile, mkdir } from 'fs/promises';
 import { extname, join, resolve, sep } from 'path';
 
 export async function POST(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('upload');
+    if (guard.denied) return guard.denied;
 
     const formData = await request.formData();
     const file = formData.get('file') as File | null;

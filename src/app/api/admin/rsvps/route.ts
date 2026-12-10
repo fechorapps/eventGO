@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { verifyAdmin } from '@/lib/auth';
+import { eventIdOfGuest, eventIdOfRsvp, requireAdmin } from '@/lib/auth';
 import { ensureUniqueRsvpSlug } from '@/lib/rsvp-slug';
 import { normalizeMealType } from '@/lib/meal';
 
 export async function GET(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
     const { searchParams } = new URL(request.url);
     const eventIdParam = searchParams.get('eventId');
+    // Sin eventId son las familias de todos los eventos: solo el dueño.
+    const guard = eventIdParam
+      ? await requireAdmin('rsvps:manage', parseInt(eventIdParam, 10))
+      : await requireAdmin('events:list');
+    if (guard.denied) return guard.denied;
 
     const where: any = {};
     if (eventIdParam) {
@@ -77,14 +77,11 @@ export async function GET(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
     const { searchParams } = new URL(request.url);
     const guestId = Number(searchParams.get('guestId'));
     if (Number.isInteger(guestId) && guestId > 0) {
+      const guard = await requireAdmin('rsvps:manage', await eventIdOfGuest(guestId));
+      if (guard.denied) return guard.denied;
       await prisma.guest.delete({ where: { id: guestId } });
       return NextResponse.json({ success: true });
     }
@@ -94,6 +91,8 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json({ error: 'ID requerido' }, { status: 400 });
     }
+    const guard = await requireAdmin('rsvps:manage', await eventIdOfRsvp(parseInt(id, 10)));
+    if (guard.denied) return guard.denied;
 
     await prisma.rsvp.delete({
       where: {
@@ -110,11 +109,6 @@ export async function DELETE(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
-
     const body = await request.json();
 
     // Check if we are updating a single guest's confirmation status or the
@@ -124,6 +118,8 @@ export async function PATCH(request: Request) {
       if (!Number.isInteger(guestId) || guestId <= 0) {
         return NextResponse.json({ error: 'ID de invitado inválido' }, { status: 400 });
       }
+      const guard = await requireAdmin('rsvps:manage', await eventIdOfGuest(guestId));
+      if (guard.denied) return guard.denied;
 
       const data: { confirmed?: boolean | null; mealType?: string } = {};
 
@@ -161,6 +157,8 @@ export async function PATCH(request: Request) {
     if (!Number.isInteger(id) || id <= 0 || typeof invitationSent !== 'boolean') {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
     }
+    const guard = await requireAdmin('rsvps:manage', await eventIdOfRsvp(id));
+    if (guard.denied) return guard.denied;
 
     const rsvp = await prisma.rsvp.update({
       where: { id },

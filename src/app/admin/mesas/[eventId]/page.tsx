@@ -2,8 +2,10 @@ import React from 'react';
 import SeatingPlanner from '@/components/SeatingPlanner';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
+import { keepFamilyInItsEvent } from '@/lib/admin/pages';
 
 export default async function MesasPage({ params }: { params: Promise<{ eventId: string }> }) {
+  await keepFamilyInItsEvent(); // las mesas son solo del organizador
   const resolvedParams = await params;
   const eventId = parseInt(resolvedParams.eventId, 10);
 

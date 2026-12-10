@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 
 // Server-side proxy to OpenStreetMap's Nominatim search, used by the
 // Ubicaciones step's "Buscar en el mapa" button. Kept server-side for two
@@ -10,10 +10,8 @@ import { verifyAdmin } from '@/lib/auth';
 // ~1 req/sec guidance without needing any throttling machinery.
 export async function GET(request: Request) {
   try {
-    const isAdmin = await verifyAdmin();
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-    }
+    const guard = await requireAdmin('geocode');
+    if (guard.denied) return guard.denied;
 
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q')?.trim() || '';

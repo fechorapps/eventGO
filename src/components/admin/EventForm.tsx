@@ -16,6 +16,7 @@ import {
 } from '@/lib/invitation/design';
 import { DEFAULT_THEME_ID } from '@/lib/themes';
 import type { Event, TempItineraryInput, TempRegistryInput } from '@/types/admin';
+import { useIsFamily } from '@/components/admin/admin-role-context';
 
 // Leaflet touches `window` at module load — ssr:false keeps it out of the
 // server render entirely instead of guarding every internal usage.
@@ -40,6 +41,9 @@ const STEPS = [
 export default function EventForm(props: EventFormProps) {
   const router = useRouter();
   const isEdit = props.mode === 'edit';
+  // La familia edita los datos de su invitación, pero no la apariencia ni
+  // la dirección: eso lo decide el organizador (el API también lo ignora).
+  const isFamily = useIsFamily();
   // Known immediately from the URL in edit mode — no need to wait for the
   // fetch below to resolve. Drives the slug-lock and heading text exactly
   // like the old eventFormId state did.
@@ -782,6 +786,12 @@ export default function EventForm(props: EventFormProps) {
         {/* --- PASO 2: APARIENCIA --- */}
         {step === 1 && (
           <div className="wiz-card">
+            {isFamily ? (
+              <p className="wiz-card-hint" style={{ marginBottom: 0 }}>
+                El diseño de la invitación lo configura el organizador. Si quieres cambiar algo de cómo se ve, pídeselo.
+              </p>
+            ) : (
+            <>
             <p className="wiz-card-hint">
               Elige la paleta de la invitación pública. No afecta este panel de administración.
             </p>
@@ -801,6 +811,8 @@ export default function EventForm(props: EventFormProps) {
               </p>
               <DesignEditor value={formDesign} onChange={setFormDesign} />
             </div>
+            </>
+            )}
           </div>
         )}
 

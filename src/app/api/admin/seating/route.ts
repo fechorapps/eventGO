@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { verifyAdmin } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 
 const SIDES = ['MAMA', 'PAPA'] as const;
 type Side = (typeof SIDES)[number];
@@ -14,7 +14,8 @@ function isSide(value: unknown): value is Side {
 // { guestId, tableId } assigns only one guest.
 export async function PATCH(request: Request) {
   try {
-    if (!(await verifyAdmin())) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    const guard = await requireAdmin('seating:manage');
+    if (guard.denied) return guard.denied;
     const body = await request.json();
     const guestId = Number(body?.guestId);
 

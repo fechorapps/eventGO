@@ -41,6 +41,7 @@ import {
 } from '@/lib/meal';
 import type { MealType } from '@/lib/meal';
 import { useSelectedEventSlug } from '@/components/admin/selected-event-context';
+import { useIsFamily } from '@/components/admin/admin-role-context';
 import type { RSVP, RSVPFilter, RSVPInvitedByFilter, GuestInput } from '@/types/admin';
 
 interface EventSummary {
@@ -51,6 +52,7 @@ interface EventSummary {
 }
 
 export default function EventRsvps({ eventId }: { eventId: number }) {
+  const isFamily = useIsFamily();
   const router = useRouter();
 
   const [event, setEvent] = useState<EventSummary | null>(null);
@@ -724,14 +726,18 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
               </h2>
             </div>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <Link href="/admin" className="btn-outline" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <ChevronLeft size={16} />
-                Volver a Eventos
-              </Link>
-              <Link href={`/admin/mesas/${event.id}`} className="btn-gold" style={{ textDecoration: 'none' }}>
-                <MapPin size={16} />
-                Organizar Mesas
-              </Link>
+              {!isFamily && (
+                <>
+                  <Link href="/admin" className="btn-outline" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                    <ChevronLeft size={16} />
+                    Volver a Eventos
+                  </Link>
+                  <Link href={`/admin/mesas/${event.id}`} className="btn-gold" style={{ textDecoration: 'none' }}>
+                    <MapPin size={16} />
+                    Organizar Mesas
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 

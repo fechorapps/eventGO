@@ -28,6 +28,7 @@ import {
   Mail,
   FileText,
 } from 'lucide-react';
+import SummaryWidgets from './SummaryWidgets';
 import Pagination from '@/components/Pagination';
 import { paginateData } from '@/types/pagination';
 import {
@@ -590,7 +591,6 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
   });
 
   // Stats for Selected Event RSVPs
-  const totalFamilies = sourceFilteredRsvps.length;
   let totalGuests = 0;
   let totalConfirmed = 0;
   let totalDeclined = 0;
@@ -665,6 +665,16 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
     });
     return counts;
   }, [rsvps]);
+
+  // Desde el resumen: filtra la lista y baja hasta ella.
+  const showFamiliesFiltered = (status: RSVPFilter, invitation: 'all' | 'sent' | 'pending') => {
+    setRsvpStatusFilter(status);
+    setRsvpInvitationFilter(invitation);
+    setRsvpPageIndex(1);
+    requestAnimationFrame(() => {
+      document.getElementById('lista-familias')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   // Dynamic counts for status filters (within selected side)
   const statusCounts = useMemo(() => {
@@ -772,170 +782,26 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
             </div>
           </div>
 
-          {/* Stats Cards */}
-          <div className="stats-grid" style={{ marginBottom: '2rem' }}>
-            <div 
-              className="stat-card kpi-card-clickable" 
-              onClick={() => { setActiveKpiModal('families'); setKpiModalSearch(''); }}
-              title="Haz clic para ver el desglose de familias"
-            >
-              <div className="stat-value">{totalFamilies}</div>
-              <div className="stat-label">Familias Registradas</div>
-              <Users size={18} style={{ color: 'var(--gold-medium)', marginTop: '8px' }} />
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Lista ➔
-              </div>
-            </div>
-
-            <div 
-              className="stat-card kpi-card-clickable" 
-              onClick={() => { setActiveKpiModal('all_confirmed'); setKpiModalSearch(''); }}
-              title="Haz clic para ver los invitados confirmados"
-            >
-              <div className="stat-value">
-                {totalConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {effectiveTotalGuests}</span>
-              </div>
-              <div className="stat-label">Total Invitados (Asisten)</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Confirmados / Totales Netos
-              </div>
-              {totalDeclined > 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', fontWeight: 600 }}>
-                  -{totalDeclined} no asistirán (Orig. {totalGuests})
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Sin bajas registradas
-                </div>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Confirmados ➔
-              </div>
-            </div>
-
-            <div 
-              className="stat-card kpi-card-clickable" 
-              onClick={() => { setActiveKpiModal('adults_confirmed'); setKpiModalSearch(''); }}
-              title="Haz clic para ver los adultos confirmados"
-            >
-              <div className="stat-value">
-                {totalAdultsConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {effectiveTotalAdults}</span>
-              </div>
-              <div className="stat-label">Adultos (Asisten)</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Confirmados / Totales Netos
-              </div>
-              {totalAdultsDeclined > 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', fontWeight: 600 }}>
-                  -{totalAdultsDeclined} no asistirán (Orig. {totalAdults})
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Sin bajas registradas
-                </div>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Adultos ➔
-              </div>
-            </div>
-
-            <div 
-              className="stat-card kpi-card-clickable" 
-              onClick={() => { setActiveKpiModal('children_confirmed'); setKpiModalSearch(''); }}
-              title="Haz clic para ver los niños confirmados"
-            >
-              <div className="stat-value">
-                {totalChildrenConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {effectiveTotalChildren}</span>
-              </div>
-              <div className="stat-label">👶 Niños (Asisten)</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Confirmados / Totales Netos
-              </div>
-              {totalChildrenDeclined > 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', fontWeight: 600 }}>
-                  -{totalChildrenDeclined} no asistirán (Orig. {totalChildren})
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Sin bajas registradas
-                </div>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Niños ➔
-              </div>
-            </div>
-
-            <div
-              className="stat-card kpi-card-clickable"
-              onClick={() => { setActiveKpiModal('adult_meals'); setKpiModalSearch(''); }}
-              title="Haz clic para ver quién consumirá menú"
-            >
-              <div className="stat-value">
-                {totalAdultMealsConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalAdultMeals}</span>
-              </div>
-              <div className="stat-label">{MEAL_EMOJI[MEAL_ADULT]} {MEAL_PLURAL_LABEL[MEAL_ADULT]}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Confirmados / Esperados Netos
-              </div>
-              {childrenWithAdultMealConfirmed > 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#2563eb', marginTop: '4px', fontWeight: 600 }}>
-                  Incluye {childrenWithAdultMealConfirmed} niño{childrenWithAdultMealConfirmed === 1 ? '' : 's'} con menú
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Todos son adultos
-                </div>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Menús ➔
-              </div>
-            </div>
-
-            <div
-              className="stat-card kpi-card-clickable"
-              onClick={() => { setActiveKpiModal('child_meals'); setKpiModalSearch(''); }}
-              title="Haz clic para ver quién consumirá menú niño"
-            >
-              <div className="stat-value">
-                {totalChildMealsConfirmed} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalChildMeals}</span>
-              </div>
-              <div className="stat-label">{MEAL_EMOJI[MEAL_CHILD]} {MEAL_PLURAL_LABEL[MEAL_CHILD]}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Confirmadas / Esperadas Netas
-              </div>
-              {adultsWithChildMealConfirmed > 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#c2410c', marginTop: '4px', fontWeight: 600 }}>
-                  Incluye {adultsWithChildMealConfirmed} adulto{adultsWithChildMealConfirmed === 1 ? '' : 's'} con menú niño
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Todos son niños
-                </div>
-              )}
-              <div style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver {MEAL_PLURAL_LABEL[MEAL_CHILD]} ➔
-              </div>
-            </div>
-
-            <div 
-              className="stat-card kpi-card-clickable" 
-              onClick={() => { setActiveKpiModal('declined'); setKpiModalSearch(''); }}
-              style={{ borderColor: totalDeclined > 0 ? '#fca5a5' : undefined }}
-              title="Haz clic para ver los invitados que no asistirán"
-            >
-              <div className="stat-value" style={{ color: totalDeclined > 0 ? '#dc2626' : undefined }}>
-                {totalDeclined} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalGuests}</span>
-              </div>
-              <div className="stat-label">No Asistirán</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                Descontados del Total
-              </div>
-              <UserX size={18} style={{ color: totalDeclined > 0 ? '#dc2626' : 'var(--gold-medium)', marginTop: '8px' }} />
-              <div style={{ fontSize: '0.72rem', color: totalDeclined > 0 ? '#dc2626' : 'var(--gold-dark)', marginTop: '6px', fontWeight: 600 }}>
-                Ver Bajas ➔
-              </div>
-            </div>
-          </div>
+          <SummaryWidgets
+            n={{
+              people: totalConfirmed,
+              adults: totalAdultsConfirmed,
+              children: totalChildrenConfirmed,
+              adultMeals: isCount ? totalAdultsConfirmed : totalAdultMealsConfirmed,
+              childMeals: isCount ? totalChildrenConfirmed : totalChildMealsConfirmed,
+              families: statusCounts.all,
+              confirmed: statusCounts.confirmed,
+              pending: statusCounts.pending,
+              declined: statusCounts.declined,
+              sent: invitationCounts.sent,
+              declinedPeople: isCount ? 0 : totalDeclined,
+            }}
+            onShowAttending={() => { setActiveKpiModal('all_confirmed'); setKpiModalSearch(''); }}
+            onShowFamilies={() => { setActiveKpiModal('families'); setKpiModalSearch(''); }}
+            onShowPending={() => showFamiliesFiltered('pending', 'all')}
+            onShowDeclined={() => showFamiliesFiltered('declined', 'all')}
+            onShowNotSent={() => showFamiliesFiltered('all', 'pending')}
+          />
 
           {/* Modal de alta / edición de familias */}
           {showAddRsvpForm && (
@@ -1412,7 +1278,7 @@ export default function EventRsvps({ eventId }: { eventId: number }) {
           )}
 
           {/* Metronic v9 Unified Filter Toolbar */}
-          <div className="filter-toolbar-card">
+          <div className="filter-toolbar-card" id="lista-familias">
             {/* Primary Row: Search & Actions */}
             <div className="toolbar-primary-row">
               <div className="toolbar-search-wrapper">
